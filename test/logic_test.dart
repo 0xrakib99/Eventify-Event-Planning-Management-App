@@ -120,6 +120,33 @@ void main() {
       expect(csv, contains('Total gift money'));
     });
 
+    test('gift item glass: money total + item list hand-computed', () {
+      // 1st guest 2000 taka, 2nd guest glass, 3rd nothing
+      final guests = [
+        GuestModel(id: '1', eventId: 'e1', name: 'Karim', giftMoney: 2000),
+        GuestModel(id: '2', eventId: 'e1', name: 'Rahim', giftItem: 'Glass'),
+        GuestModel(id: '3', eventId: 'e1', name: 'No Gift'),
+      ];
+      expect(totalGiftMoney(guests), 2000);
+      expect(guestTotals(guests).giftItemCount, 1);
+      expect(giftItemGuests(guests).single.name, 'Rahim');
+      expect(giftItemGuests(guests).single.giftItem, 'Glass');
+      // Edit item away, add another
+      guests[1].giftItem = '';
+      guests[2].giftItem = 'Plate set';
+      expect(guestTotals(guests).giftItemCount, 1);
+      expect(giftItemGuests(guests).single.giftItem, 'Plate set');
+      // CSV carries item + money total
+      final csv = guestsToCsv(guests, (_) => 'Wedding');
+      expect(csv, contains('Gift Item'));
+      expect(csv, contains('Plate set'));
+      expect(csv, contains('2000.00'));
+      // Old record without giftItem loads as ''
+      final old = GuestModel.fromMap({'id': 'o', 'eventId': 'e1', 'name': 'Old'});
+      expect(old.giftItem, '');
+      expect(old.toMap()['giftItem'], '');
+    });
+
     test('parseMoneyInput English/Bangla/invalid', () {
       expect(parseMoneyInput('500'), 500);
       expect(parseMoneyInput('৫০০'), 500);

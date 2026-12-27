@@ -1,7 +1,7 @@
 name: eventify
 description: "Eventify - Event Planning & Management App. Offline-first event, guest, budget, task, vendor and invitation management."
 publish_to: 'none'
-version: 1.0.0+2
+version: 1.0.0+3
 
 environment:
   sdk: ^3.12.2

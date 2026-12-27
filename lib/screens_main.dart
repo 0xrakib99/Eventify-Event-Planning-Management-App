@@ -152,7 +152,7 @@ class DashboardScreen extends StatelessWidget {
                 ),
                 title: Text(tr('Total gift money')),
                 subtitle: Text(
-                    '${app.myGuests.where((g) => g.giftMoney > 0).length} ${tr('Guests')}'),
+                    '${app.myGuests.where((g) => g.giftMoney > 0).length} ${tr('Guests')} • ${tr('Gift items')}: ${giftItemGuests(app.myGuests).length}'),
                 trailing: Text(
                   fmtMoney(totalGiftMoney(app.myGuests), app.currency.value),
                   style: Theme.of(context)

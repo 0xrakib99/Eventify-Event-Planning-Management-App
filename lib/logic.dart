@@ -18,6 +18,10 @@ double? parseMoneyInput(String input) {
 double totalGiftMoney(List<GuestModel> guests) =>
     guests.fold(0.0, (sum, g) => sum + g.giftMoney);
 
+/// Guests who gave a gift item (glass, plate, etc.), in list order.
+List<GuestModel> giftItemGuests(List<GuestModel> guests) =>
+    guests.where((g) => g.giftItem.trim().isNotEmpty).toList();
+
 double totalSpent(List<ExpenseModel> expenses) =>
     expenses.fold(0.0, (sum, e) => sum + e.amount);
 
@@ -55,6 +59,7 @@ class GuestTotals {
   final int expectedPeople; // accepted guests + their plus-ones
   final double giftMoneyTotal; // auto sum of guest gift money
   final int giftGivers; // guests who gave money (> 0)
+  final int giftItemCount; // guests who gave an item
   const GuestTotals({
     required this.total,
     required this.accepted,
@@ -65,6 +70,7 @@ class GuestTotals {
     required this.expectedPeople,
     this.giftMoneyTotal = 0,
     this.giftGivers = 0,
+    this.giftItemCount = 0,
   });
 }
 
@@ -98,6 +104,7 @@ GuestTotals guestTotals(List<GuestModel> guests) {
     expectedPeople: expected,
     giftMoneyTotal: totalGiftMoney(guests),
     giftGivers: guests.where((g) => g.giftMoney > 0).length,
+    giftItemCount: giftItemGuests(guests).length,
   );
 }
 
@@ -149,7 +156,7 @@ String csvEscape(String value) {
 
 String guestsToCsv(List<GuestModel> guests, String Function(String) eventTitle) {
   final rows = <String>[
-    'Name,Event,Phone,Email,Group,RSVP,Checked In,Plus Ones,Gift Money'
+    'Name,Event,Phone,Email,Group,RSVP,Checked In,Plus Ones,Gift Money,Gift Item'
   ];
   for (final g in guests) {
     rows.add([
@@ -162,9 +169,10 @@ String guestsToCsv(List<GuestModel> guests, String Function(String) eventTitle) 
       g.checkedIn ? 'Yes' : 'No',
       g.plusOnes.toString(),
       g.giftMoney.toStringAsFixed(2),
+      csvEscape(g.giftItem),
     ].join(','));
   }
-  rows.add('Total gift money,,,,,,,,${totalGiftMoney(guests).toStringAsFixed(2)}');
+  rows.add('Total gift money,,,,,,,,${totalGiftMoney(guests).toStringAsFixed(2)},');
   return rows.join('\n');
 }
 

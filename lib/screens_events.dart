@@ -524,6 +524,18 @@ class EventDetailScreen extends StatelessWidget {
                 ),
               ),
             ),
+            if (totals.giftItemCount > 0) ...[
+              const SizedBox(height: 8),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.redeem, color: Color(0xFF10B981)),
+                  title: Text(tr('Gift items')),
+                  subtitle: Text(giftItemGuests(guests)
+                      .map((g) => '${g.name}: ${g.giftItem}')
+                      .join('\n')),
+                ),
+              ),
+            ],
             const SizedBox(height: 8),
             if (guests.isEmpty)
               Text(tr('No guests yet'))
@@ -534,7 +546,7 @@ class EventDetailScreen extends StatelessWidget {
                     leading: CircleAvatar(child: Text(g.name.isEmpty ? '?' : g.name[0].toUpperCase())),
                     title: Text(g.name),
                     subtitle: Text(
-                        '${tr(g.rsvp)} • ${g.group}${g.giftMoney > 0 ? ' • ${tr('Gift money')}: ${fmtMoney(g.giftMoney, app.currency.value)}' : ''}'),
+                        '${tr(g.rsvp)} • ${g.group}${g.giftMoney > 0 ? ' • ${tr('Gift money')}: ${fmtMoney(g.giftMoney, app.currency.value)}' : ''}${g.giftItem.trim().isNotEmpty ? ' • ${tr('Gift item')}: ${g.giftItem}' : ''}'),
                     trailing: Icon(g.checkedIn
                         ? Icons.check_circle
                         : Icons.radio_button_unchecked),

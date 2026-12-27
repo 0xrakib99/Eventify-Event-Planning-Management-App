@@ -166,6 +166,7 @@ class GuestModel {
   bool checkedIn;
   int plusOnes;
   double giftMoney; // money given by the guest (gift), 0 = none
+  String giftItem; // gift item name e.g. Glass, '' = none
   GuestModel({
     required this.id,
     required this.eventId,
@@ -177,6 +178,7 @@ class GuestModel {
     this.checkedIn = false,
     this.plusOnes = 0,
     this.giftMoney = 0,
+    this.giftItem = '',
   });
   Map<String, dynamic> toMap() => {
         'id': id,
@@ -189,6 +191,7 @@ class GuestModel {
         'checkedIn': checkedIn,
         'plusOnes': plusOnes,
         'giftMoney': giftMoney,
+        'giftItem': giftItem,
       };
   factory GuestModel.fromMap(Map<String, dynamic> m) => GuestModel(
         id: m['id'] as String? ?? newId(),
@@ -202,6 +205,8 @@ class GuestModel {
         plusOnes: (m['plusOnes'] as num?)?.toInt() ?? 0,
         // Old v1 records have no giftMoney key -> 0, data stays intact.
         giftMoney: (m['giftMoney'] as num?)?.toDouble() ?? 0,
+        // Old records have no giftItem key -> ''.
+        giftItem: m['giftItem'] as String? ?? '',
       );
 }
 

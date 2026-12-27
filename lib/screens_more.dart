@@ -1008,6 +1008,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
               '${totals.giftMoneyTotal.toStringAsFixed(0)} '
               '${app.currency.value} '
               '(${totals.giftGivers} guests gave)'),
+          pw.Text('Gift items: ${totals.giftItemCount}'
+              '${totals.giftItemCount == 0 ? '' : ' (${giftItemGuests(guests).map((g) => '${g.name}: ${g.giftItem}').join(', ')})'}'),
           pw.SizedBox(height: 16),
           pw.Text('Expenses',
               style:
@@ -1029,14 +1031,15 @@ class _ReportsScreenState extends State<ReportsScreen> {
               style:
                   pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold)),
           pw.TableHelper.fromTextArray(
-            headers: ['Name', 'RSVP', 'Checked in', 'Gift money'],
+            headers: ['Name', 'RSVP', 'Checked in', 'Gift money', 'Gift item'],
             data: [
               for (final g in guests)
                 [
                   g.name,
                   g.rsvp,
                   g.checkedIn ? 'Yes' : 'No',
-                  g.giftMoney.toStringAsFixed(0)
+                  g.giftMoney.toStringAsFixed(0),
+                  g.giftItem
                 ],
             ],
           ),
@@ -1167,7 +1170,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 leading: const Icon(Icons.card_giftcard,
                     color: Color(0xFF10B981)),
                 title: Text(tr('Total gift money')),
-                subtitle: Text('${totals.giftGivers} ${tr('Guests')}'),
+                subtitle: Text(
+                    '${totals.giftGivers} ${tr('Guests')} • ${tr('Gift items')}: ${totals.giftItemCount}${totals.giftItemCount == 0 ? '' : '\n${giftItemGuests(guests).map((g) => '${g.name}: ${g.giftItem}').join(', ')}'}'),
                 trailing: Text(
                   fmtMoney(totals.giftMoneyTotal, currency),
                   style: Theme.of(context)

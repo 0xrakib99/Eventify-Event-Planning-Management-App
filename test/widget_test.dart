@@ -229,10 +229,16 @@ void main() {
         find.widgetWithText(TextFormField, 'Guest name'), 'Uncle Karim');
     await tester.enterText(
         find.widgetWithText(TextFormField, 'Gift money (optional)'), '৫০০০');
+    await tester.enterText(
+        find.widgetWithText(
+            TextFormField, 'Gift item (optional, e.g. Glass)'),
+        'Glass');
     await tester.tap(find.text('Save'));
     await settle(tester);
     expect(c.myGuests.length, 1);
     expect(c.myGuests.first.giftMoney, 5000);
+    expect(c.myGuests.first.giftItem, 'Glass');
+    expect(find.textContaining('Glass'), findsWidgets);
     // Event detail auto total shows the gift money
     expect(find.text('Total gift money'), findsWidgets);
     expect(find.textContaining('5,000'), findsWidgets);
