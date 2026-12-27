@@ -239,6 +239,21 @@ void main() {
     expect(c.myGuests.first.giftMoney, 5000);
     expect(c.myGuests.first.giftItem, 'Glass');
     expect(find.textContaining('Glass'), findsWidgets);
+    // Tap guest name in list -> Guest Details
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    await dragList(tester, -300);
+    await tester.ensureVisible(find.text('Uncle Karim').first);
+    await settle(tester);
+    await tester.tap(find.text('Uncle Karim').first);
+    await settle(tester);
+    expect(find.text('Guest Details'), findsOneWidget);
+    expect(find.textContaining('Glass'), findsWidgets);
+    expect(find.textContaining('5,000'), findsWidgets);
+    expect(find.text('Edit'), findsOneWidget);
+    await tester.pageBack();
+    await settle(tester);
     // Event detail auto total shows the gift money
     expect(find.text('Total gift money'), findsWidgets);
     expect(find.textContaining('5,000'), findsWidgets);

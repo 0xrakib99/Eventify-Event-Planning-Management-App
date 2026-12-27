@@ -6,7 +6,7 @@ invitations, vendors, reminders, reports (PDF/CSV), Bangla + English,
 Light/Dark theme, currency choice.
 
 - App ID: `com.rakib.eventify`
-- Version: 1.0.0+3
+- Version: 1.0.0+4
 - Primary color: #6C3CE9, background #F7F6FB
 
 ## Run
@@ -27,3 +27,5 @@ python tool/generate_icons.py
 - v2: guest gift money — add money per guest, auto total on Guests, event, dashboard and reports.
 
 - v3: guest gift item (e.g. Glass) — money total + item list on Guests, event, dashboard and reports/PDF/CSV.
+
+- v4: tap guest name in list/event to open Guest Details (gift money/item, edit/delete/check-in).

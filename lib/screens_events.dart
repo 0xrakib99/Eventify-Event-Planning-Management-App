@@ -550,6 +550,8 @@ class EventDetailScreen extends StatelessWidget {
                     trailing: Icon(g.checkedIn
                         ? Icons.check_circle
                         : Icons.radio_button_unchecked),
+                    onTap: () =>
+                        Get.to(() => GuestDetailsScreen(guestId: g.id)),
                   ),
                 ),
             SectionTitle(tr('Budget')),

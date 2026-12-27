@@ -204,12 +204,103 @@ class _GuestsScreenState extends State<GuestsScreen> {
                                     child: Text(tr('Delete'))),
                               ],
                             ),
-                            onTap: () => Get.to(() => GuestFormScreen(
-                                eventId: g.eventId, existing: g)),
+                            onTap: () =>
+                                Get.to(() => GuestDetailsScreen(guestId: g.id)),
                           ),
                         );
                       },
                     ),
+            ),
+          ],
+        );
+      }),
+    );
+  }
+}
+
+
+class GuestDetailsScreen extends StatelessWidget {
+  final String guestId;
+  const GuestDetailsScreen({super.key, required this.guestId});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('Guest Details'))),
+      body: Obx(() {
+        final _ = langRx.value;
+        GuestModel? g;
+        for (final x in app.guests) {
+          if (x.id == guestId) g = x;
+        }
+        if (g == null) {
+          return Center(child: Text(tr('No guests yet')));
+        }
+        final guest = g;
+        Widget row(IconData icon, String label, String value) => Card(
+              child: ListTile(
+                leading: Icon(icon, color: primaryColor),
+                title: Text(label),
+                subtitle: Text(value.isEmpty ? tr('Not given') : value),
+              ),
+            );
+        return ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            CircleAvatar(
+              radius: 36,
+              backgroundColor: primaryColor.withValues(alpha: 0.12),
+              child: Text(
+                guest.name.isEmpty ? '?' : guest.name[0].toUpperCase(),
+                style: const TextStyle(fontSize: 28),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(guest.name,
+                textAlign: TextAlign.center,
+                style: Theme.of(context)
+                    .textTheme
+                    .headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 16),
+            row(Icons.event, tr('Event'), app.eventTitle(guest.eventId)),
+            row(Icons.phone, tr('Phone'), guest.phone),
+            row(Icons.email, tr('Email'), guest.email),
+            row(Icons.group, tr('Group'), tr(guest.group)),
+            row(Icons.how_to_reg, tr('RSVP'), tr(guest.rsvp)),
+            row(Icons.person_add, tr('Plus ones'), '${guest.plusOnes}'),
+            row(Icons.check_circle, tr('Checked in'),
+                guest.checkedIn ? tr('Yes') : tr('No')),
+            row(Icons.card_giftcard, tr('Gift money'),
+                guest.giftMoney > 0
+                    ? fmtMoney(guest.giftMoney, app.currency.value)
+                    : ''),
+            row(Icons.redeem, tr('Gift item'), guest.giftItem),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: () => Get.to(() => GuestFormScreen(
+                  eventId: guest.eventId, existing: guest)),
+              icon: const Icon(Icons.edit),
+              label: Text(tr('Edit')),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () => app.toggleCheckIn(guest),
+              icon: const Icon(Icons.check_circle_outline),
+              label:
+                  Text(guest.checkedIn ? tr('Undo check-in') : tr('Check in')),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () async {
+                if (await confirmDelete(context, guest.name)) {
+                  app.deleteGuest(guest.id);
+                  if (context.mounted) Navigator.of(context).pop();
+                  snack(tr('Deleted'));
+                }
+              },
+              icon: const Icon(Icons.delete_outline),
+              label: Text(tr('Delete')),
             ),
           ],
         );

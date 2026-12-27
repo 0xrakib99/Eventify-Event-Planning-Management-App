@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 
 const primaryColor = Color(0xFF6C3CE9);
 const bgColor = Color(0xFFF7F6FB);
-const appVersion = '1.0.0+3';
+const appVersion = '1.0.0+4';
 
 const eventColors = <Color>[
   Color(0xFF6C3CE9),
@@ -182,6 +182,11 @@ const bnStrings = <String, String>{
   'Event Details': 'ইভেন্টের বিবরণ',
   'Search guests': 'অতিথি খুঁজুন',
   'Guest name': 'অতিথির নাম',
+  'Guest Details': 'অতিথির বিবরণ',
+  'Event': 'ইভেন্ট',
+  'Not given': 'দেওয়া হয়নি',
+  'Yes': 'হ্যাঁ',
+  'No': 'না',
   'Gift money (optional)': 'উপহারের টাকা (ঐচ্ছিক)',
   'Gift money': 'উপহারের টাকা',
   'Total gift money': 'মোট উপহারের টাকা',
