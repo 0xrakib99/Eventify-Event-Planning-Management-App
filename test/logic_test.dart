@@ -1,0 +1,172 @@
+import 'package:eventify/logic.dart';
+import 'package:eventify/models.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+ExpenseModel exp(String id, double amount,
+        {bool paid = true, String category = 'Venue'}) =>
+    ExpenseModel(
+      id: id,
+      eventId: 'e1',
+      title: 'x$id',
+      category: category,
+      amount: amount,
+      paid: paid,
+      date: DateTime(2026, 12, 27),
+    );
+
+void main() {
+  group('money / budget', () {
+    test('hand-computed totals: spent, paid, unpaid, remaining', () {
+      // 5000 + 3000 + 2000 = 10000 spent; paid 5000+2000=7000; unpaid 3000
+      final expenses = [
+        exp('1', 5000),
+        exp('2', 3000, paid: false, category: 'Food & Catering'),
+        exp('3', 2000, category: 'Food & Catering'),
+      ];
+      expect(totalSpent(expenses), 10000);
+      expect(totalPaid(expenses), 7000);
+      expect(totalUnpaid(expenses), 3000);
+      // limit 15000 - 10000 = 5000 left
+      expect(budgetRemaining(15000, expenses), 5000);
+      expect(budgetUsedPercent(15000, expenses), closeTo(0.6667, 0.001));
+    });
+
+    test('overspend goes negative, percent clamps to 1', () {
+      final expenses = [exp('1', 12000)];
+      expect(budgetRemaining(10000, expenses), -2000);
+      expect(budgetUsedPercent(10000, expenses), 1.0);
+    });
+
+    test('zero limit and empty expenses', () {
+      expect(budgetRemaining(0, []), 0);
+      expect(budgetUsedPercent(0, [exp('1', 100)]), 0);
+      expect(totalSpent([]), 0);
+    });
+
+    test('expense by category sums duplicate categories', () {
+      final map = expenseByCategory([
+        exp('1', 1000, category: 'Venue'),
+        exp('2', 500, category: 'Venue'),
+        exp('3', 250, category: 'Decoration'),
+      ]);
+      expect(map['Venue'], 1500);
+      expect(map['Decoration'], 250);
+    });
+
+    test('delete path reverses exactly once', () {
+      final expenses = [exp('1', 4000), exp('2', 1000)];
+      expect(budgetRemaining(10000, expenses), 5000);
+      expenses.removeWhere((e) => e.id == '1');
+      expect(budgetRemaining(10000, expenses), 9000);
+    });
+  });
+
+  group('guests', () {
+    GuestModel g(String id, String rsvp,
+            {bool checked = false, int plus = 0}) =>
+        GuestModel(
+            id: id,
+            eventId: 'e1',
+            name: 'Guest $id',
+            rsvp: rsvp,
+            checkedIn: checked,
+            plusOnes: plus);
+
+    test('hand-computed guest totals', () {
+      final guests = [
+        g('1', 'Accepted', checked: true, plus: 2), // 3 people expected
+        g('2', 'Accepted', plus: 1), // 2 people
+        g('3', 'Declined'),
+        g('4', 'Pending'),
+        g('5', 'Maybe'),
+      ];
+      final t = guestTotals(guests);
+      expect(t.total, 5);
+      expect(t.accepted, 2);
+      expect(t.declined, 1);
+      expect(t.pending, 1);
+      expect(t.maybe, 1);
+      expect(t.checkedIn, 1);
+      expect(t.expectedPeople, 5);
+    });
+
+    test('empty guest list', () {
+      final t = guestTotals([]);
+      expect(t.total, 0);
+      expect(t.expectedPeople, 0);
+    });
+
+    test('CSV escapes commas and quotes', () {
+      final csv = guestsToCsv([
+        GuestModel(
+            id: '1',
+            eventId: 'e1',
+            name: 'Rahim, "Jr"',
+            rsvp: 'Accepted',
+            plusOnes: 1),
+      ], (_) => 'Wedding, Dhaka');
+      expect(csv, contains('"Rahim, ""Jr"""'));
+      expect(csv, contains('"Wedding, Dhaka"'));
+      expect(csv.split('\n').length, 2);
+    });
+  });
+
+  group('tasks', () {
+    TaskModel t(String id, bool done) => TaskModel(
+        id: id,
+        eventId: 'e1',
+        title: 'Task $id',
+        deadline: DateTime(2026, 12, 30),
+        done: done);
+
+    test('task progress hand-computed', () {
+      expect(taskProgress([t('1', true), t('2', false), t('3', true), t('4', false)]), 0.5);
+      expect(taskProgress([t('1', true)]), 1.0);
+      expect(taskProgress([]), 0);
+    });
+  });
+
+  group('events / countdown', () {
+    EventModel e(String id, DateTime date,
+            {bool archived = false, String status = 'Upcoming'}) =>
+        EventModel(
+            id: id,
+            ownerEmail: 'a@b.com',
+            title: 'Event $id',
+            date: date,
+            archived: archived,
+            status: status);
+
+    test('daysUntil boundaries', () {
+      final now = DateTime(2026, 12, 27, 23, 59);
+      expect(daysUntil(DateTime(2026, 12, 27, 1), now: now), 0);
+      expect(daysUntil(DateTime(2026, 12, 28), now: now), 1);
+      expect(daysUntil(DateTime(2026, 12, 26), now: now), -1);
+      expect(daysUntil(DateTime(2027, 1, 6), now: now), 10);
+    });
+
+    test('next event skips archived/cancelled/past, picks earliest', () {
+      final now = DateTime(2026, 12, 27);
+      final events = [
+        e('past', DateTime(2026, 12, 20)),
+        e('arch', DateTime(2026, 12, 28), archived: true),
+        e('cancel', DateTime(2026, 12, 29), status: 'Cancelled'),
+        e('later', DateTime(2027, 1, 10)),
+        e('soon', DateTime(2026, 12, 30)),
+      ];
+      expect(nextEvent(events, now: now)?.id, 'soon');
+      expect(upcomingEvents(events, now: now).length, 2);
+    });
+
+    test('12 event categories exist', () {
+      expect(eventCategories.length, 12);
+      expect(eventCategories.toSet().length, 12);
+    });
+  });
+
+  test('email validation', () {
+    expect(isValidEmail('rakib@example.com'), isTrue);
+    expect(isValidEmail('not-an-email'), isFalse);
+    expect(isValidEmail('a@b'), isFalse);
+  });
+}

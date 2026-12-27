@@ -1,0 +1,25 @@
+# Eventify — Event Planning & Management App
+
+Offline-first Flutter app (GetX + Hive). No Firebase / no server setup needed:
+local account, events, guests & RSVP, budget & expenses, tasks, calendar,
+invitations, vendors, reminders, reports (PDF/CSV), Bangla + English,
+Light/Dark theme, currency choice.
+
+- App ID: `com.rakib.eventify`
+- Version: 1.0.0+1
+- Primary color: #6C3CE9, background #F7F6FB
+
+## Run
+Open this folder in Android Studio and run, or:
+```
+flutter pub get
+flutter run
+```
+
+## Fresh clone note (icons)
+Launcher icon PNGs do not travel with the GitHub snapshot push. After a
+fresh clone, regenerate them once before building:
+```
+python tool/generate_icons.py
+```
+(requires Pillow: `pip install pillow`)

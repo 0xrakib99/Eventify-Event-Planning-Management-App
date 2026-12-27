@@ -1,0 +1,32 @@
+name: eventify
+description: "Eventify - Event Planning & Management App. Offline-first event, guest, budget, task, vendor and invitation management."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  get: 4.7.3
+  hive: 2.2.3
+  hive_flutter: 1.1.0
+  intl: 0.20.2
+  fl_chart: 0.69.2
+  pdf: 3.12.0
+  share_plus: 11.1.0
+  flutter_local_notifications: 19.5.0
+  timezone: 0.10.1
+  image_picker: 1.2.3
+  crypto: 3.0.7
+  path_provider: 2.1.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

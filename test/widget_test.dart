@@ -1,0 +1,275 @@
+import 'dart:io';
+
+import 'package:eventify/core.dart';
+import 'package:eventify/main.dart';
+import 'package:eventify/models.dart';
+import 'package:eventify/store.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:hive/hive.dart';
+
+void main() {
+  late Directory dir;
+  late Box box;
+  late AppController c;
+
+  setUp(() async {
+    dir = await Directory.systemTemp.createTemp('eventify_widget');
+    Hive.init(dir.path);
+    box = await Hive.openBox(
+        'eventify_widget_${DateTime.now().microsecondsSinceEpoch}');
+    Get.reset();
+    c = Get.put(AppController(), permanent: true);
+    await c.init(box);
+    c.setLanguage('en');
+  });
+
+  tearDown(() async {
+    // Hive writes started inside the fake-async test zone can block
+    // box.close(); never let teardown hang the suite.
+    try {
+      await box.close().timeout(const Duration(seconds: 2));
+    } catch (_) {}
+    try {
+      await dir.delete(recursive: true);
+    } catch (_) {}
+  });
+
+  Future<void> settle(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
+  Future<void> dragList(WidgetTester tester, double dy,
+      {bool last = false}) async {
+    final finder =
+        last ? find.byType(ListView).last : find.byType(ListView).first;
+    await tester.drag(finder, Offset(0, dy));
+    await settle(tester);
+  }
+
+  Future<void> pumpApp(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(360, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const EventifyApp());
+    await settle(tester);
+  }
+
+  testWidgets('auth flow: register through real form lands on dashboard',
+      (tester) async {
+    await pumpApp(tester);
+    expect(find.text('Welcome back'), findsOneWidget);
+    await tester.tap(find.text('No account? Register'));
+    await settle(tester);
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Full name'), 'Rakib');
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Email'), 'rakib@test.com');
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Password'), 'secret1');
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Confirm password'), 'secret1');
+    await tester.ensureVisible(find.text('Create account'));
+    await tester.tap(find.text('Create account'));
+    await settle(tester);
+    expect(find.textContaining('Hello, Rakib'), findsOneWidget);
+    expect(find.text('Quick Actions'), findsOneWidget);
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tap-through: bottom nav, quick actions, forms save minimal',
+      (tester) async {
+    c.register('Rakib', 'rakib@test.com', '017', 'secret1');
+    c.addEvent(EventModel(
+      id: 'e1',
+      ownerEmail: c.myEmail,
+      title: 'Sister Wedding',
+      category: 'Wedding',
+      date: DateTime.now().add(const Duration(days: 20)),
+      budgetLimit: 200000,
+      venue: 'Dhaka',
+    ));
+    await pumpApp(tester);
+    expect(find.textContaining('Hello, Rakib'), findsOneWidget);
+    expect(find.text('Sister Wedding'), findsWidgets);
+
+    // Bottom nav: Events -> Guests -> Budget -> Profile -> Home
+    await tester.tap(find.text('Events').last);
+    await settle(tester);
+    expect(find.text('Search events'), findsOneWidget);
+    await tester.tap(find.text('Guests').last);
+    await settle(tester);
+    expect(find.text('Search guests'), findsOneWidget);
+    await tester.tap(find.text('Budget').last);
+    await settle(tester);
+    expect(find.text('Budget Left'), findsOneWidget);
+    await tester.tap(find.text('Profile').last);
+    await settle(tester);
+    expect(find.text('rakib@test.com'), findsOneWidget);
+    await tester.tap(find.text('Home').last);
+    await settle(tester);
+
+    // Quick action: Tasks opens, back works
+    await tester.ensureVisible(find.text('Tasks').first);
+    await tester.tap(find.text('Tasks').first);
+    await settle(tester);
+    expect(find.text('No tasks yet'), findsOneWidget);
+    // Add task through real form (minimal: title only)
+    await tester.tap(find.text('Add Task'));
+    await settle(tester);
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Task title'), 'Book photographer');
+    await tester.tap(find.text('Save'));
+    await settle(tester);
+    expect(find.text('Book photographer'), findsOneWidget);
+    expect(c.myTasks.length, 1);
+    await tester.pageBack();
+    await settle(tester);
+
+    // Quick action: Calendar month/week/day toggle
+    await dragList(tester, -350);
+    await tester.ensureVisible(find.text('Calendar').first);
+    await tester.tap(find.text('Calendar').first);
+    await settle(tester);
+    await tester.tap(find.text('Week'));
+    await settle(tester);
+    await tester.tap(find.text('Day'));
+    await settle(tester);
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    expect(tester.takeException(), isNull);
+    await tester.pageBack();
+    await settle(tester);
+
+    // Quick action: Invitations preview + copy button exists
+    await dragList(tester, -350);
+    await tester.ensureVisible(find.text('Invitations').first);
+    await tester.tap(find.text('Invitations').first);
+    await settle(tester);
+    expect(find.text('You are invited!'), findsOneWidget);
+    expect(find.text('Share'), findsOneWidget);
+    expect(find.text('Copy'), findsOneWidget);
+    await tester.pageBack();
+    await settle(tester);
+
+    // Quick action: Vendors, add vendor minimal
+    await dragList(tester, -350);
+    await tester.ensureVisible(find.text('Vendors').first);
+    await tester.tap(find.text('Vendors').first);
+    await settle(tester);
+    await tester.tap(find.text('Add Vendor'));
+    await settle(tester);
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Vendor name'), 'Dhaka Catering');
+    await tester.tap(find.text('Save'));
+    await settle(tester);
+    expect(find.text('Dhaka Catering'), findsOneWidget);
+    await tester.pageBack();
+    await settle(tester);
+
+    // Quick action: Reports charts + export buttons
+    await dragList(tester, -350);
+    await tester.ensureVisible(find.text('Reports').first);
+    await tester.tap(find.text('Reports').first);
+    await settle(tester);
+    expect(find.text('Export PDF'), findsOneWidget);
+    expect(find.text('Export CSV'), findsOneWidget);
+    await tester.pageBack();
+    await settle(tester);
+
+    // New Event minimal form save (title only)
+    await dragList(tester, -350);
+    await tester.ensureVisible(find.text('New Event').first);
+    await tester.tap(find.text('New Event').first);
+    await settle(tester);
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Event title'), 'Office Picnic');
+    await tester.tap(find.text('Save'));
+    await settle(tester);
+    expect(c.myEvents.length, 2);
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('event detail buttons: add guest/expense via detail, settings toggle language+theme',
+      (tester) async {
+    c.register('Rakib', 'rakib@test.com', '017', 'secret1');
+    c.addEvent(EventModel(
+      id: 'e1',
+      ownerEmail: c.myEmail,
+      title: 'Sister Wedding',
+      category: 'Wedding',
+      date: DateTime.now().add(const Duration(days: 20)),
+      budgetLimit: 200000,
+    ));
+    await pumpApp(tester);
+
+    // Open event detail from dashboard card
+    await tester.ensureVisible(find.text('Sister Wedding').first);
+    await tester.tap(find.text('Sister Wedding').first);
+    await settle(tester);
+    expect(find.text('Event Details'), findsOneWidget);
+
+    // Add guest minimal
+    await tester.ensureVisible(find.text('Add Guest'));
+    await tester.tap(find.text('Add Guest'));
+    await settle(tester);
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Guest name'), 'Uncle Karim');
+    await tester.tap(find.text('Save'));
+    await settle(tester);
+    expect(c.myGuests.length, 1);
+
+    // Add expense minimal (title + amount)
+    await dragList(tester, -300, last: true);
+    await tester.ensureVisible(find.text('Add Expense'));
+    await tester.tap(find.text('Add Expense'));
+    await settle(tester);
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Expense title'), 'Hall booking');
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Amount'), '50000');
+    await tester.tap(find.text('Save'));
+    await settle(tester);
+    expect(c.myExpenses.length, 1);
+    expect(find.textContaining('150,000'), findsWidgets); // 200000-50000 BD grouping or 150,000
+    await tester.pageBack();
+    await settle(tester);
+
+    // Profile -> Settings: switch Bangla + Dark, leave and return
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    await tester.tap(find.text('Profile').last);
+    await settle(tester);
+    await dragList(tester, -300);
+    await tester.ensureVisible(find.text('Settings'));
+    await tester.tap(find.text('Settings'));
+    await settle(tester);
+    await tester.tap(find.text('বাংলা'));
+    await settle(tester);
+    expect(langRx.value, 'bn');
+    await tester.tap(find.text('ডার্ক'));
+    await settle(tester);
+    expect(c.darkMode.value, isTrue);
+    await tester.pageBack();
+    await settle(tester);
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    expect(tester.takeException(), isNull);
+    // Restore for other tests
+    c.setLanguage('en');
+    c.setDark(false);
+  });
+}
