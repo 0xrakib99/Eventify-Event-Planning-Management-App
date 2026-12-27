@@ -47,6 +47,17 @@ const vendorCategories = <String>[
 
 const paymentMethods = <String>['Cash', 'Card', 'Bank Transfer', 'Mobile Banking'];
 const rsvpOptions = <String>['Pending', 'Accepted', 'Declined', 'Maybe'];
+
+const bloodGroupOptions = <String>[
+  'A+',
+  'A-',
+  'B+',
+  'B-',
+  'AB+',
+  'AB-',
+  'O+',
+  'O-',
+];
 const priorityOptions = <String>['Low', 'Medium', 'High'];
 const eventStatuses = <String>['Upcoming', 'Ongoing', 'Completed', 'Cancelled'];
 
@@ -159,7 +170,9 @@ class GuestModel {
   String id;
   String eventId;
   String name;
-  String phone;
+  int age; // 0 = not given
+  String bloodGroup; // '' = not given, else one of bloodGroupOptions
+  String phone; // contact number
   String email;
   String group;
   String rsvp;
@@ -171,6 +184,8 @@ class GuestModel {
     required this.id,
     required this.eventId,
     required this.name,
+    this.age = 0,
+    this.bloodGroup = '',
     this.phone = '',
     this.email = '',
     this.group = 'Family',
@@ -184,6 +199,8 @@ class GuestModel {
         'id': id,
         'eventId': eventId,
         'name': name,
+        'age': age,
+        'bloodGroup': bloodGroup,
         'phone': phone,
         'email': email,
         'group': group,
@@ -197,6 +214,9 @@ class GuestModel {
         id: m['id'] as String? ?? newId(),
         eventId: m['eventId'] as String? ?? '',
         name: m['name'] as String? ?? '',
+        // Old records have no age/bloodGroup keys -> 0 / ''.
+        age: (m['age'] as num?)?.toInt() ?? 0,
+        bloodGroup: m['bloodGroup'] as String? ?? '',
         phone: m['phone'] as String? ?? '',
         email: m['email'] as String? ?? '',
         group: m['group'] as String? ?? 'Family',

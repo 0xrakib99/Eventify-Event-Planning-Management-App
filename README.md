@@ -28,4 +28,4 @@ python tool/generate_icons.py
 
 - v3: guest gift item (e.g. Glass) — money total + item list on Guests, event, dashboard and reports/PDF/CSV.
 
-- v4: tap guest name in list/event to open Guest Details (gift money/item, edit/delete/check-in).
+- v4: tap guest name in list/event to open Guest Details (name, age, blood group, contact, gift money/item, edit/delete/check-in). Age/blood group/contact are optional in the guest form.

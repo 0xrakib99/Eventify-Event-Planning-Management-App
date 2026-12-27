@@ -14,6 +14,20 @@ double? parseMoneyInput(String input) {
   return value;
 }
 
+/// Parses an optional age typed in English or Bangla digits (e.g. ২৫ or 25).
+/// Empty input returns 0 (not given); invalid or out-of-range returns null.
+int? parseAgeInput(String input) {
+  const bn = '০১২৩৪৫৬৭৮৯';
+  var s = input.trim();
+  for (var i = 0; i < bn.length; i++) {
+    s = s.replaceAll(bn[i], '$i');
+  }
+  if (s.isEmpty) return 0;
+  final value = int.tryParse(s);
+  if (value == null || value < 0 || value > 150) return null;
+  return value;
+}
+
 /// Auto total of gift money given by guests.
 double totalGiftMoney(List<GuestModel> guests) =>
     guests.fold(0.0, (sum, g) => sum + g.giftMoney);
@@ -156,11 +170,13 @@ String csvEscape(String value) {
 
 String guestsToCsv(List<GuestModel> guests, String Function(String) eventTitle) {
   final rows = <String>[
-    'Name,Event,Phone,Email,Group,RSVP,Checked In,Plus Ones,Gift Money,Gift Item'
+    'Name,Age,Blood Group,Event,Contact,Email,Group,RSVP,Checked In,Plus Ones,Gift Money,Gift Item'
   ];
   for (final g in guests) {
     rows.add([
       csvEscape(g.name),
+      g.age > 0 ? g.age.toString() : '',
+      csvEscape(g.bloodGroup),
       csvEscape(eventTitle(g.eventId)),
       csvEscape(g.phone),
       csvEscape(g.email),
@@ -172,7 +188,8 @@ String guestsToCsv(List<GuestModel> guests, String Function(String) eventTitle) 
       csvEscape(g.giftItem),
     ].join(','));
   }
-  rows.add('Total gift money,,,,,,,,${totalGiftMoney(guests).toStringAsFixed(2)},');
+  rows.add(
+      'Total gift money,,,,,,,,,,${totalGiftMoney(guests).toStringAsFixed(2)},');
   return rows.join('\n');
 }
 

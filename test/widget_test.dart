@@ -249,9 +249,53 @@ void main() {
     await tester.tap(find.text('Uncle Karim').first);
     await settle(tester);
     expect(find.text('Guest Details'), findsOneWidget);
+    // Details shows name/age/blood group/contact rows (not given yet)
+    expect(find.text('Name'), findsOneWidget);
+    expect(find.text('Age'), findsOneWidget);
+    expect(find.text('Blood group'), findsOneWidget);
+    expect(find.text('Contact'), findsOneWidget);
+    await dragList(tester, -400);
+    await settle(tester);
     expect(find.textContaining('Glass'), findsWidgets);
     expect(find.textContaining('5,000'), findsWidgets);
     expect(find.text('Edit'), findsOneWidget);
+    // Edit from details: add age (Bangla digits), blood group, contact
+    await tester.ensureVisible(find.text('Edit'));
+    await tester.tap(find.text('Edit'));
+    await settle(tester);
+    await tester.ensureVisible(find.text('More details (optional)'));
+    await tester.tap(find.text('More details (optional)'));
+    await settle(tester);
+    await tester.ensureVisible(
+        find.widgetWithText(TextFormField, 'Age (optional)'));
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Age (optional)'), '২৫');
+    await tester.ensureVisible(find.text('Not given'));
+    await tester.tap(find.text('Not given'));
+    await settle(tester);
+    await tester.tap(find.text('B+').last);
+    await settle(tester);
+    await tester.ensureVisible(
+        find.widgetWithText(TextFormField, 'Contact (Phone)'));
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Contact (Phone)'),
+        '01712345678');
+    await tester.ensureVisible(find.text('Save'));
+    await tester.tap(find.text('Save'));
+    await settle(tester);
+    expect(c.myGuests.first.age, 25);
+    expect(c.myGuests.first.bloodGroup, 'B+');
+    expect(c.myGuests.first.phone, '01712345678');
+    // Back on Guest Details with the new values visible
+    expect(find.text('Guest Details'), findsOneWidget);
+    await dragList(tester, 600);
+    await settle(tester);
+    expect(find.text('25'), findsOneWidget);
+    expect(find.text('B+'), findsOneWidget);
+    expect(find.text('01712345678'), findsOneWidget);
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
     await tester.pageBack();
     await settle(tester);
     // Event detail auto total shows the gift money

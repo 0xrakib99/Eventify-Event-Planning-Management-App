@@ -1031,11 +1031,23 @@ class _ReportsScreenState extends State<ReportsScreen> {
               style:
                   pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold)),
           pw.TableHelper.fromTextArray(
-            headers: ['Name', 'RSVP', 'Checked in', 'Gift money', 'Gift item'],
+            headers: [
+              'Name',
+              'Age',
+              'Blood Group',
+              'Contact',
+              'RSVP',
+              'Checked in',
+              'Gift money',
+              'Gift item'
+            ],
             data: [
               for (final g in guests)
                 [
                   g.name,
+                  g.age > 0 ? '${g.age}' : '',
+                  g.bloodGroup,
+                  g.phone,
                   g.rsvp,
                   g.checkedIn ? 'Yes' : 'No',
                   g.giftMoney.toStringAsFixed(0),

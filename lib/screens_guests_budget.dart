@@ -263,8 +263,12 @@ class GuestDetailsScreen extends StatelessWidget {
                     .headlineSmall
                     ?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
+            row(Icons.person, tr('Name'), guest.name),
+            row(Icons.cake, tr('Age'),
+                guest.age > 0 ? '${guest.age}' : ''),
+            row(Icons.bloodtype, tr('Blood group'), guest.bloodGroup),
+            row(Icons.phone, tr('Contact'), guest.phone),
             row(Icons.event, tr('Event'), app.eventTitle(guest.eventId)),
-            row(Icons.phone, tr('Phone'), guest.phone),
             row(Icons.email, tr('Email'), guest.email),
             row(Icons.group, tr('Group'), tr(guest.group)),
             row(Icons.how_to_reg, tr('RSVP'), tr(guest.rsvp)),
@@ -320,6 +324,11 @@ class GuestFormScreen extends StatefulWidget {
 class _GuestFormScreenState extends State<GuestFormScreen> {
   final formKey = GlobalKey<FormState>();
   late final nameC = TextEditingController(text: widget.existing?.name ?? '');
+  late final ageC = TextEditingController(
+      text: (widget.existing?.age ?? 0) == 0
+          ? ''
+          : widget.existing!.age.toString());
+  late String bloodGroup = widget.existing?.bloodGroup ?? '';
   late final phoneC =
       TextEditingController(text: widget.existing?.phone ?? '');
   late final emailC =
@@ -340,6 +349,7 @@ class _GuestFormScreenState extends State<GuestFormScreen> {
   @override
   void dispose() {
     nameC.dispose();
+    ageC.dispose();
     phoneC.dispose();
     emailC.dispose();
     plusC.dispose();
@@ -355,6 +365,7 @@ class _GuestFormScreenState extends State<GuestFormScreen> {
       return;
     }
     final plus = int.tryParse(plusC.text.trim()) ?? 0;
+    final age = parseAgeInput(ageC.text) ?? 0;
     final gift = giftC.text.trim().isEmpty
         ? 0.0
         : (parseMoneyInput(giftC.text) ?? 0);
@@ -363,6 +374,8 @@ class _GuestFormScreenState extends State<GuestFormScreen> {
         id: newId(),
         eventId: eventId,
         name: nameC.text.trim(),
+        age: age,
+        bloodGroup: bloodGroup,
         phone: phoneC.text.trim(),
         email: emailC.text.trim(),
         group: group,
@@ -376,6 +389,8 @@ class _GuestFormScreenState extends State<GuestFormScreen> {
       final g = widget.existing!;
       g.eventId = eventId;
       g.name = nameC.text.trim();
+      g.age = age;
+      g.bloodGroup = bloodGroup;
       g.phone = phoneC.text.trim();
       g.email = emailC.text.trim();
       g.group = group;
@@ -436,8 +451,24 @@ class _GuestFormScreenState extends State<GuestFormScreen> {
                   tilePadding: EdgeInsets.zero,
                   children: [
                     formField(
+                      controller: ageC,
+                      label: tr('Age (optional)'),
+                      icon: Icons.cake,
+                      keyboardType: TextInputType.number,
+                      validator: (v) => parseAgeInput(v ?? '') == null
+                          ? tr('Enter a valid age')
+                          : null,
+                    ),
+                    dropdownField(
+                      label: tr('Blood group (optional)'),
+                      value: bloodGroup.isEmpty ? 'Not given' : bloodGroup,
+                      items: const ['Not given', ...bloodGroupOptions],
+                      onChanged: (v) => setState(
+                          () => bloodGroup = v == 'Not given' ? '' : v),
+                    ),
+                    formField(
                         controller: phoneC,
-                        label: tr('Phone'),
+                        label: tr('Contact (Phone)'),
                         icon: Icons.phone,
                         keyboardType: TextInputType.phone,
                         validator: (_) => null),

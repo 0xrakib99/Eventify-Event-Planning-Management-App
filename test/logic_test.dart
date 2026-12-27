@@ -147,6 +147,38 @@ void main() {
       expect(old.toMap()['giftItem'], '');
     });
 
+    test('guest age/blood group/contact: parse, old defaults, CSV', () {
+      expect(parseAgeInput('25'), 25);
+      expect(parseAgeInput('২৫'), 25);
+      expect(parseAgeInput(''), 0);
+      expect(parseAgeInput('abc'), isNull);
+      expect(parseAgeInput('-1'), isNull);
+      expect(parseAgeInput('200'), isNull);
+      final g = GuestModel(
+        id: '1',
+        eventId: 'e1',
+        name: 'Karim',
+        age: 25,
+        bloodGroup: 'B+',
+        phone: '01712345678',
+        giftMoney: 2000,
+      );
+      final roundTrip = GuestModel.fromMap(g.toMap());
+      expect(roundTrip.age, 25);
+      expect(roundTrip.bloodGroup, 'B+');
+      expect(roundTrip.phone, '01712345678');
+      // Old record without age/bloodGroup loads as 0 / ''
+      final old = GuestModel.fromMap({'id': 'o', 'eventId': 'e1', 'name': 'Old'});
+      expect(old.age, 0);
+      expect(old.bloodGroup, '');
+      final csv = guestsToCsv([g], (_) => 'Wedding');
+      expect(csv, contains('Age'));
+      expect(csv, contains('Blood Group'));
+      expect(csv, contains('Contact'));
+      expect(csv, contains('Karim,25,B+,Wedding,01712345678'));
+      expect(csv, contains('2000.00'));
+    });
+
     test('parseMoneyInput English/Bangla/invalid', () {
       expect(parseMoneyInput('500'), 500);
       expect(parseMoneyInput('৫০০'), 500);
