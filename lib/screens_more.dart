@@ -1004,6 +1004,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
           pw.Text('Tasks: ${tasks.where((t) => t.done).length}/${tasks.length} done'),
           pw.Text('Total spent: ${totalSpent(expenses).toStringAsFixed(0)} '
               '${app.currency.value}'),
+          pw.Text('Total gift money: '
+              '${totals.giftMoneyTotal.toStringAsFixed(0)} '
+              '${app.currency.value} '
+              '(${totals.giftGivers} guests gave)'),
           pw.SizedBox(height: 16),
           pw.Text('Expenses',
               style:
@@ -1025,10 +1029,15 @@ class _ReportsScreenState extends State<ReportsScreen> {
               style:
                   pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold)),
           pw.TableHelper.fromTextArray(
-            headers: ['Name', 'RSVP', 'Checked in'],
+            headers: ['Name', 'RSVP', 'Checked in', 'Gift money'],
             data: [
               for (final g in guests)
-                [g.name, g.rsvp, g.checkedIn ? 'Yes' : 'No'],
+                [
+                  g.name,
+                  g.rsvp,
+                  g.checkedIn ? 'Yes' : 'No',
+                  g.giftMoney.toStringAsFixed(0)
+                ],
             ],
           ),
         ],
@@ -1153,6 +1162,21 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 title: Text(tr(entry.key)),
                 trailing: Text(fmtMoney(entry.value, currency)),
               ),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.card_giftcard,
+                    color: Color(0xFF10B981)),
+                title: Text(tr('Total gift money')),
+                subtitle: Text('${totals.giftGivers} ${tr('Guests')}'),
+                trailing: Text(
+                  fmtMoney(totals.giftMoneyTotal, currency),
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
             SectionTitle(tr('Guests by RSVP')),
             Card(
               child: Padding(

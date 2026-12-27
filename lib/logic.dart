@@ -1,5 +1,23 @@
 import 'models.dart';
 
+/// Parses money typed in English or Bangla digits (e.g. ৫০০ or 500).
+/// Returns null for empty/invalid/negative input.
+double? parseMoneyInput(String input) {
+  const bn = '০১২৩৪৫৬৭৮৯';
+  var s = input.trim().replaceAll(',', '');
+  for (var i = 0; i < bn.length; i++) {
+    s = s.replaceAll(bn[i], '$i');
+  }
+  if (s.isEmpty) return null;
+  final value = double.tryParse(s);
+  if (value == null || value < 0) return null;
+  return value;
+}
+
+/// Auto total of gift money given by guests.
+double totalGiftMoney(List<GuestModel> guests) =>
+    guests.fold(0.0, (sum, g) => sum + g.giftMoney);
+
 double totalSpent(List<ExpenseModel> expenses) =>
     expenses.fold(0.0, (sum, e) => sum + e.amount);
 
@@ -35,6 +53,8 @@ class GuestTotals {
   final int maybe;
   final int checkedIn;
   final int expectedPeople; // accepted guests + their plus-ones
+  final double giftMoneyTotal; // auto sum of guest gift money
+  final int giftGivers; // guests who gave money (> 0)
   const GuestTotals({
     required this.total,
     required this.accepted,
@@ -43,6 +63,8 @@ class GuestTotals {
     required this.maybe,
     required this.checkedIn,
     required this.expectedPeople,
+    this.giftMoneyTotal = 0,
+    this.giftGivers = 0,
   });
 }
 
@@ -74,6 +96,8 @@ GuestTotals guestTotals(List<GuestModel> guests) {
     maybe: maybe,
     checkedIn: checked,
     expectedPeople: expected,
+    giftMoneyTotal: totalGiftMoney(guests),
+    giftGivers: guests.where((g) => g.giftMoney > 0).length,
   );
 }
 
@@ -125,7 +149,7 @@ String csvEscape(String value) {
 
 String guestsToCsv(List<GuestModel> guests, String Function(String) eventTitle) {
   final rows = <String>[
-    'Name,Event,Phone,Email,Group,RSVP,Checked In,Plus Ones'
+    'Name,Event,Phone,Email,Group,RSVP,Checked In,Plus Ones,Gift Money'
   ];
   for (final g in guests) {
     rows.add([
@@ -137,8 +161,10 @@ String guestsToCsv(List<GuestModel> guests, String Function(String) eventTitle) 
       csvEscape(g.rsvp),
       g.checkedIn ? 'Yes' : 'No',
       g.plusOnes.toString(),
+      g.giftMoney.toStringAsFixed(2),
     ].join(','));
   }
+  rows.add('Total gift money,,,,,,,,${totalGiftMoney(guests).toStringAsFixed(2)}');
   return rows.join('\n');
 }
 

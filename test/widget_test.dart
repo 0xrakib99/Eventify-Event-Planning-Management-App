@@ -117,6 +117,7 @@ void main() {
     await settle(tester);
 
     // Quick action: Tasks opens, back works
+    await dragList(tester, -350);
     await tester.ensureVisible(find.text('Tasks').first);
     await tester.tap(find.text('Tasks').first);
     await settle(tester);
@@ -226,9 +227,15 @@ void main() {
     await settle(tester);
     await tester.enterText(
         find.widgetWithText(TextFormField, 'Guest name'), 'Uncle Karim');
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Gift money (optional)'), '৫০০০');
     await tester.tap(find.text('Save'));
     await settle(tester);
     expect(c.myGuests.length, 1);
+    expect(c.myGuests.first.giftMoney, 5000);
+    // Event detail auto total shows the gift money
+    expect(find.text('Total gift money'), findsWidgets);
+    expect(find.textContaining('5,000'), findsWidgets);
 
     // Add expense minimal (title + amount)
     await dragList(tester, -300, last: true);

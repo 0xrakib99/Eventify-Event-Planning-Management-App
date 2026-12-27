@@ -96,6 +96,46 @@ void main() {
       expect(t.expectedPeople, 0);
     });
 
+    test('gift money auto total hand-computed, edit/delete recalc', () {
+      // Karim 5000 + Rahim 2000 + no-gift 0 = 7000, 2 givers
+      final guests = [
+        GuestModel(id: '1', eventId: 'e1', name: 'Karim', giftMoney: 5000),
+        GuestModel(id: '2', eventId: 'e1', name: 'Rahim', giftMoney: 2000),
+        GuestModel(id: '3', eventId: 'e1', name: 'No Gift'),
+      ];
+      expect(totalGiftMoney(guests), 7000);
+      expect(guestTotals(guests).giftMoneyTotal, 7000);
+      expect(guestTotals(guests).giftGivers, 2);
+      // Edit Karim 5000 -> 6500 : 6500+2000 = 8500
+      guests[0].giftMoney = 6500;
+      expect(totalGiftMoney(guests), 8500);
+      // Delete Rahim: only 6500 left
+      guests.removeWhere((x) => x.id == '2');
+      expect(totalGiftMoney(guests), 6500);
+      expect(totalGiftMoney([]), 0);
+      // CSV carries per-guest gift + total row
+      final csv = guestsToCsv(guests, (_) => 'Wedding');
+      expect(csv, contains('Gift Money'));
+      expect(csv, contains('6500.00'));
+      expect(csv, contains('Total gift money'));
+    });
+
+    test('parseMoneyInput English/Bangla/invalid', () {
+      expect(parseMoneyInput('500'), 500);
+      expect(parseMoneyInput('৫০০'), 500);
+      expect(parseMoneyInput('1,500'), 1500);
+      expect(parseMoneyInput(''), isNull);
+      expect(parseMoneyInput('abc'), isNull);
+      expect(parseMoneyInput('-5'), isNull);
+    });
+
+    test('old v1 guest record without giftMoney loads as 0', () {
+      final g = GuestModel.fromMap(
+          {'id': 'old', 'eventId': 'e1', 'name': 'Old Guest'});
+      expect(g.giftMoney, 0);
+      expect(g.toMap()['giftMoney'], 0);
+    });
+
     test('CSV escapes commas and quotes', () {
       final csv = guestsToCsv([
         GuestModel(
@@ -107,7 +147,7 @@ void main() {
       ], (_) => 'Wedding, Dhaka');
       expect(csv, contains('"Rahim, ""Jr"""'));
       expect(csv, contains('"Wedding, Dhaka"'));
-      expect(csv.split('\n').length, 2);
+      expect(csv.split('\n').length, 3); // header + guest + total row
     });
   });
 

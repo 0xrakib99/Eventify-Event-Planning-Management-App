@@ -6,7 +6,7 @@ invitations, vendors, reminders, reports (PDF/CSV), Bangla + English,
 Light/Dark theme, currency choice.
 
 - App ID: `com.rakib.eventify`
-- Version: 1.0.0+1
+- Version: 1.0.0+2
 - Primary color: #6C3CE9, background #F7F6FB
 
 ## Run
@@ -23,3 +23,5 @@ fresh clone, regenerate them once before building:
 python tool/generate_icons.py
 ```
 (requires Pillow: `pip install pillow`)
+
+- v2: guest gift money — add money per guest, auto total on Guests, event, dashboard and reports.

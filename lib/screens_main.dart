@@ -143,6 +143,25 @@ class DashboardScreen extends StatelessWidget {
                 ),
               ],
             ),
+            const SizedBox(height: 10),
+            Card(
+              child: ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: Color(0x1A10B981),
+                  child: Icon(Icons.card_giftcard, color: Color(0xFF10B981)),
+                ),
+                title: Text(tr('Total gift money')),
+                subtitle: Text(
+                    '${app.myGuests.where((g) => g.giftMoney > 0).length} ${tr('Guests')}'),
+                trailing: Text(
+                  fmtMoney(totalGiftMoney(app.myGuests), app.currency.value),
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
             if (next != null) ...[
               SectionTitle(tr('Next Event')),
               Card(

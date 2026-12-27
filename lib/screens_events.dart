@@ -104,6 +104,7 @@ class EventCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final guests = app.guestsOf(event.id).length;
     final spent = totalSpent(app.expensesOf(event.id));
+    final gift = totalGiftMoney(app.guestsOf(event.id));
     return Card(
       margin: const EdgeInsets.only(bottom: 14),
       clipBehavior: Clip.antiAlias,
@@ -139,6 +140,9 @@ class EventCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                       '${tr('Guests')}: $guests  •  ${tr('Spent')}: ${fmtMoney(spent, app.currency.value)}  •  ${tr(event.status)}'),
+                  if (gift > 0)
+                    Text(
+                        '${tr('Total gift money')}: ${fmtMoney(gift, app.currency.value)}'),
                 ],
               ),
             ),
@@ -506,6 +510,21 @@ class EventDetailScreen extends StatelessWidget {
               ],
             ),
             SectionTitle(tr('Guests')),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.card_giftcard,
+                    color: Color(0xFF10B981)),
+                title: Text(tr('Total gift money')),
+                trailing: Text(
+                  fmtMoney(totals.giftMoneyTotal, app.currency.value),
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
             if (guests.isEmpty)
               Text(tr('No guests yet'))
             else
@@ -514,7 +533,8 @@ class EventDetailScreen extends StatelessWidget {
                   child: ListTile(
                     leading: CircleAvatar(child: Text(g.name.isEmpty ? '?' : g.name[0].toUpperCase())),
                     title: Text(g.name),
-                    subtitle: Text('${tr(g.rsvp)} • ${g.group}'),
+                    subtitle: Text(
+                        '${tr(g.rsvp)} • ${g.group}${g.giftMoney > 0 ? ' • ${tr('Gift money')}: ${fmtMoney(g.giftMoney, app.currency.value)}' : ''}'),
                     trailing: Icon(g.checkedIn
                         ? Icons.check_circle
                         : Icons.radio_button_unchecked),

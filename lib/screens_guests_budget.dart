@@ -137,6 +137,11 @@ class _GuestsScreenState extends State<GuestsScreen> {
                   Chip(
                       label: Text(
                           '${tr('Expected people')}: ${totals.expectedPeople}')),
+                  Chip(
+                    avatar: const Icon(Icons.card_giftcard, size: 18),
+                    label: Text(
+                        '${tr('Total gift money')}: ${fmtMoney(totals.giftMoneyTotal, app.currency.value)}'),
+                  ),
                 ],
               ),
             ),
@@ -164,7 +169,8 @@ class _GuestsScreenState extends State<GuestsScreen> {
                             ),
                             title: Text(g.name),
                             subtitle: Text(
-                                '${app.eventTitle(g.eventId)} • ${tr(g.rsvp)}${g.phone.isEmpty ? '' : ' • ${g.phone}'}${g.plusOnes > 0 ? ' • +${g.plusOnes}' : ''}'),
+                                '${app.eventTitle(g.eventId)} • ${tr(g.rsvp)}${g.phone.isEmpty ? '' : ' • ${g.phone}'}${g.plusOnes > 0 ? ' • +${g.plusOnes}' : ''}${g.giftMoney > 0 ? '\n${tr('Gift money')}: ${fmtMoney(g.giftMoney, app.currency.value)}' : ''}'),
+                            isThreeLine: g.giftMoney > 0,
                             trailing: PopupMenuButton<String>(
                               onSelected: (v) async {
                                 if (v == 'checkin') {
@@ -224,6 +230,10 @@ class _GuestFormScreenState extends State<GuestFormScreen> {
       TextEditingController(text: widget.existing?.email ?? '');
   late final plusC = TextEditingController(
       text: (widget.existing?.plusOnes ?? 0).toString());
+  late final giftC = TextEditingController(
+      text: (widget.existing?.giftMoney ?? 0) == 0
+          ? ''
+          : widget.existing!.giftMoney.toStringAsFixed(0));
   late String eventId = widget.eventId;
   late String group = widget.existing?.group ?? 'Family';
   late String rsvp = widget.existing?.rsvp ?? 'Pending';
@@ -235,6 +245,7 @@ class _GuestFormScreenState extends State<GuestFormScreen> {
     phoneC.dispose();
     emailC.dispose();
     plusC.dispose();
+    giftC.dispose();
     super.dispose();
   }
 
@@ -245,6 +256,9 @@ class _GuestFormScreenState extends State<GuestFormScreen> {
       return;
     }
     final plus = int.tryParse(plusC.text.trim()) ?? 0;
+    final gift = giftC.text.trim().isEmpty
+        ? 0.0
+        : (parseMoneyInput(giftC.text) ?? 0);
     if (widget.existing == null) {
       app.addGuest(GuestModel(
         id: newId(),
@@ -256,6 +270,7 @@ class _GuestFormScreenState extends State<GuestFormScreen> {
         rsvp: rsvp,
         checkedIn: checkedIn,
         plusOnes: plus < 0 ? 0 : plus,
+        giftMoney: gift,
       ));
     } else {
       final g = widget.existing!;
@@ -267,6 +282,7 @@ class _GuestFormScreenState extends State<GuestFormScreen> {
       g.rsvp = rsvp;
       g.checkedIn = checkedIn;
       g.plusOnes = plus < 0 ? 0 : plus;
+      g.giftMoney = gift;
       app.updateGuest(g);
     }
     Navigator.of(context).pop();
@@ -298,6 +314,18 @@ class _GuestFormScreenState extends State<GuestFormScreen> {
                   onChanged: (v) => setState(() => eventId = v),
                 ),
                 const SizedBox(height: 14),
+                formField(
+                  controller: giftC,
+                  label: tr('Gift money (optional)'),
+                  icon: Icons.card_giftcard,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? null
+                      : parseMoneyInput(v) == null
+                          ? tr('Enter a valid amount')
+                          : null,
+                ),
                 ExpansionTile(
                   title: Text(tr('More details (optional)')),
                   tilePadding: EdgeInsets.zero,
