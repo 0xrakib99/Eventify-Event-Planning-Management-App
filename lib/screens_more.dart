@@ -1032,6 +1032,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
           pw.TableHelper.fromTextArray(
             headers: [
               'Name',
+              'Address',
               'Age',
               'Blood Group',
               'Contact',
@@ -1044,6 +1045,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
               for (final g in guests)
                 [
                   g.name,
+                  g.address,
                   g.age > 0 ? '${g.age}' : '',
                   g.bloodGroup,
                   g.phone,

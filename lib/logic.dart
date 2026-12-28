@@ -170,11 +170,12 @@ String csvEscape(String value) {
 
 String guestsToCsv(List<GuestModel> guests, String Function(String) eventTitle) {
   final rows = <String>[
-    'Name,Age,Blood Group,Event,Contact,Email,Group,RSVP,Checked In,Plus Ones,Gift Money,Gift Item'
+    'Name,Address,Age,Blood Group,Event,Contact,Email,Group,RSVP,Checked In,Plus Ones,Gift Money,Gift Item'
   ];
   for (final g in guests) {
     rows.add([
       csvEscape(g.name),
+      csvEscape(g.address),
       g.age > 0 ? g.age.toString() : '',
       csvEscape(g.bloodGroup),
       csvEscape(eventTitle(g.eventId)),
@@ -189,7 +190,7 @@ String guestsToCsv(List<GuestModel> guests, String Function(String) eventTitle) 
     ].join(','));
   }
   rows.add(
-      'Total gift money,,,,,,,,,,${totalGiftMoney(guests).toStringAsFixed(2)},');
+      'Total gift money,,,,,,,,,,,${totalGiftMoney(guests).toStringAsFixed(2)},');
   return rows.join('\n');
 }
 

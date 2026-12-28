@@ -184,6 +184,8 @@ const bnStrings = <String, String>{
   'Guest name': 'অতিথির নাম',
   'Guest Details': 'অতিথির বিবরণ',
   'Name': 'নাম',
+  'Address': 'ঠিকানা',
+  'Address (optional)': 'ঠিকানা (ঐচ্ছিক)',
   'Age': 'বয়স',
   'Age (optional)': 'বয়স (ঐচ্ছিক)',
   'Blood group': 'রক্তের গ্রুপ',

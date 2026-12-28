@@ -170,6 +170,7 @@ class GuestModel {
   String id;
   String eventId;
   String name;
+  String address;
   int age; // 0 = not given
   String bloodGroup; // '' = not given, else one of bloodGroupOptions
   String phone; // contact number
@@ -184,6 +185,7 @@ class GuestModel {
     required this.id,
     required this.eventId,
     required this.name,
+    this.address = '',
     this.age = 0,
     this.bloodGroup = '',
     this.phone = '',
@@ -199,6 +201,7 @@ class GuestModel {
         'id': id,
         'eventId': eventId,
         'name': name,
+        'address': address,
         'age': age,
         'bloodGroup': bloodGroup,
         'phone': phone,
@@ -214,6 +217,7 @@ class GuestModel {
         id: m['id'] as String? ?? newId(),
         eventId: m['eventId'] as String? ?? '',
         name: m['name'] as String? ?? '',
+        address: m['address'] as String? ?? '',
         // Old records have no age/bloodGroup keys -> 0 / ''.
         age: (m['age'] as num?)?.toInt() ?? 0,
         bloodGroup: m['bloodGroup'] as String? ?? '',

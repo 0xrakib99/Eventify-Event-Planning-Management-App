@@ -158,24 +158,28 @@ void main() {
         id: '1',
         eventId: 'e1',
         name: 'Karim',
+        address: 'Mirpur',
         age: 25,
         bloodGroup: 'B+',
         phone: '01712345678',
         giftMoney: 2000,
       );
       final roundTrip = GuestModel.fromMap(g.toMap());
+      expect(roundTrip.address, 'Mirpur');
       expect(roundTrip.age, 25);
       expect(roundTrip.bloodGroup, 'B+');
       expect(roundTrip.phone, '01712345678');
       // Old record without age/bloodGroup loads as 0 / ''
       final old = GuestModel.fromMap({'id': 'o', 'eventId': 'e1', 'name': 'Old'});
+      expect(old.address, '');
       expect(old.age, 0);
       expect(old.bloodGroup, '');
       final csv = guestsToCsv([g], (_) => 'Wedding');
       expect(csv, contains('Age'));
       expect(csv, contains('Blood Group'));
       expect(csv, contains('Contact'));
-      expect(csv, contains('Karim,25,B+,Wedding,01712345678'));
+      expect(csv, contains('Address'));
+      expect(csv, contains('Karim,Mirpur,25,B+,Wedding,01712345678'));
       expect(csv, contains('2000.00'));
     });
 

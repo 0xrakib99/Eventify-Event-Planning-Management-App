@@ -106,7 +106,9 @@ void main() {
     expect(find.text('Search events'), findsOneWidget);
     await tester.tap(find.text('Guests').last);
     await settle(tester);
-    expect(find.text('Search guests'), findsOneWidget);
+    expect(find.text('Add Guest'), findsOneWidget);
+    expect(find.text('Search guests'), findsNothing);
+    expect(find.textContaining('Total gift money'), findsNothing);
     await tester.tap(find.text('Budget').last);
     await settle(tester);
     expect(find.text('Budget Left'), findsOneWidget);
@@ -236,6 +238,8 @@ void main() {
     await tester.enterText(
         find.widgetWithText(TextFormField, 'Guest name'), 'Uncle Karim');
     await tester.enterText(
+        find.widgetWithText(TextFormField, 'Address (optional)'), 'Mirpur, Dhaka');
+    await tester.enterText(
         find.widgetWithText(TextFormField, 'Gift money (optional)'), '৫০০০');
     await tester.enterText(
         find.widgetWithText(
@@ -257,27 +261,27 @@ void main() {
     await tester.tap(find.text('Uncle Karim').first);
     await settle(tester);
     expect(find.text('Guest Details'), findsOneWidget);
-    // Details shows name/age/blood group/contact rows (not given yet)
+    // Details only: name, address, contact, blood group — nothing else
     expect(find.text('Name'), findsOneWidget);
-    expect(find.text('Age'), findsOneWidget);
-    expect(find.text('Blood group'), findsOneWidget);
+    expect(find.text('Address'), findsOneWidget);
+    expect(find.text('Mirpur, Dhaka'), findsOneWidget);
     expect(find.text('Contact'), findsOneWidget);
-    await dragList(tester, -400);
-    await settle(tester);
-    expect(find.textContaining('Glass'), findsWidgets);
-    expect(find.textContaining('5,000'), findsWidgets);
+    expect(find.text('Blood group'), findsOneWidget);
+    for (final absent in [
+      'Age', 'Event', 'Email', 'Group', 'RSVP', 'Plus ones',
+      'Checked in', 'Gift money', 'Gift item', 'Glass'
+    ]) {
+      expect(find.text(absent), findsNothing, reason: absent);
+    }
+    expect(find.textContaining('5,000'), findsNothing);
     expect(find.text('Edit'), findsOneWidget);
-    // Edit from details: add age (Bangla digits), blood group, contact
+    // Edit from details: address, blood group, contact
     await tester.ensureVisible(find.text('Edit'));
     await tester.tap(find.text('Edit'));
     await settle(tester);
-    await tester.ensureVisible(find.text('More details (optional)'));
-    await tester.tap(find.text('More details (optional)'));
-    await settle(tester);
-    await tester.ensureVisible(
-        find.widgetWithText(TextFormField, 'Age (optional)'));
     await tester.enterText(
-        find.widgetWithText(TextFormField, 'Age (optional)'), '২৫');
+        find.widgetWithText(TextFormField, 'Address (optional)'),
+        'Uttara, Dhaka');
     await tester.ensureVisible(find.text('Not given'));
     await tester.tap(find.text('Not given'));
     await settle(tester);
@@ -291,14 +295,12 @@ void main() {
     await tester.ensureVisible(find.text('Save'));
     await tester.tap(find.text('Save'));
     await settle(tester);
-    expect(c.myGuests.first.age, 25);
+    expect(c.myGuests.first.address, 'Uttara, Dhaka');
     expect(c.myGuests.first.bloodGroup, 'B+');
     expect(c.myGuests.first.phone, '01712345678');
-    // Back on Guest Details with the new values visible
+    expect(c.myGuests.first.giftMoney, 5000); // gift data preserved
     expect(find.text('Guest Details'), findsOneWidget);
-    await dragList(tester, 600);
-    await settle(tester);
-    expect(find.text('25'), findsOneWidget);
+    expect(find.text('Uttara, Dhaka'), findsOneWidget);
     expect(find.text('B+'), findsOneWidget);
     expect(find.text('01712345678'), findsOneWidget);
     for (var i = 0; i < 8; i++) {
