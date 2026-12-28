@@ -308,9 +308,17 @@ void main() {
     }
     await tester.pageBack();
     await settle(tester);
-    // Event detail auto total shows the gift money
-    expect(find.text('Total gift money'), findsWidgets);
+    // Event screen: guest gave what/how much + total auto count
+    await tester.ensureVisible(find.text('Guest gifts'));
+    await settle(tester);
+    expect(find.text('Guest gifts'), findsOneWidget);
+    expect(find.text('Total amount'), findsOneWidget);
+    expect(find.text('Total gift money'), findsOneWidget);
+    expect(find.textContaining('Gave:'), findsWidgets);
+    expect(find.textContaining('Glass'), findsWidgets);
     expect(find.textContaining('5,000'), findsWidgets);
+    // No duplicate gift-items card
+    expect(find.text('Gift items'), findsNothing);
 
     // Add expense minimal (title + amount)
     await dragList(tester, -300, last: true);

@@ -500,47 +500,53 @@ class EventDetailScreen extends StatelessWidget {
                 ),
               ],
             ),
-            SectionTitle(tr('Guests')),
+            SectionTitle(tr('Guest gifts')),
             Card(
               child: ListTile(
                 leading: const Icon(Icons.card_giftcard,
                     color: Color(0xFF10B981)),
-                title: Text(tr('Total gift money')),
+                title: Text(tr('Total amount')),
+                subtitle: Text(tr('Total gift money')),
                 trailing: Text(
                   fmtMoney(totals.giftMoneyTotal, app.currency.value),
                   style: Theme.of(context)
                       .textTheme
-                      .titleMedium
+                      .titleLarge
                       ?.copyWith(fontWeight: FontWeight.bold),
                 ),
               ),
             ),
-            if (totals.giftItemCount > 0) ...[
-              const SizedBox(height: 8),
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.redeem, color: Color(0xFF10B981)),
-                  title: Text(tr('Gift items')),
-                  subtitle: Text(giftItemGuests(guests)
-                      .map((g) => '${g.name}: ${g.giftItem}')
-                      .join('\n')),
-                ),
-              ),
-            ],
             const SizedBox(height: 8),
             if (guests.isEmpty)
               Text(tr('No guests yet'))
             else
-              for (final g in guests.take(5))
+              for (final g in guests)
                 Card(
                   child: ListTile(
-                    leading: CircleAvatar(child: Text(g.name.isEmpty ? '?' : g.name[0].toUpperCase())),
+                    leading: CircleAvatar(
+                        child: Text(g.name.isEmpty
+                            ? '?'
+                            : g.name[0].toUpperCase())),
                     title: Text(g.name),
                     subtitle: Text(
-                        '${tr(g.rsvp)} • ${g.group}${g.giftMoney > 0 ? ' • ${tr('Gift money')}: ${fmtMoney(g.giftMoney, app.currency.value)}' : ''}${g.giftItem.trim().isNotEmpty ? ' • ${tr('Gift item')}: ${g.giftItem}' : ''}'),
-                    trailing: Icon(g.checkedIn
-                        ? Icons.check_circle
-                        : Icons.radio_button_unchecked),
+                      (g.giftMoney > 0 || g.giftItem.trim().isNotEmpty)
+                          ? '${tr('Gave')}: ${[
+                              if (g.giftMoney > 0)
+                                fmtMoney(g.giftMoney, app.currency.value),
+                              if (g.giftItem.trim().isNotEmpty) g.giftItem.trim(),
+                            ].join(' + ')}'
+                          : tr('Gave nothing yet'),
+                    ),
+                    trailing: g.giftMoney > 0
+                        ? Text(
+                            fmtMoney(g.giftMoney, app.currency.value),
+                            style: const TextStyle(
+                                fontWeight: FontWeight.bold),
+                          )
+                        : (g.giftItem.trim().isNotEmpty
+                            ? const Icon(Icons.redeem,
+                                color: Color(0xFF10B981))
+                            : null),
                     onTap: () =>
                         Get.to(() => GuestDetailsScreen(guestId: g.id)),
                   ),
