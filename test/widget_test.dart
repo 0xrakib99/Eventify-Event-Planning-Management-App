@@ -70,7 +70,7 @@ void main() {
   ) async {
     await pumpApp(tester);
     expect(find.text('Welcome back'), findsOneWidget);
-    await tester.tap(find.text('No account? Register'));
+    await tester.tap(find.byKey(const Key('auth-tab-1')));
     await settle(tester);
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Full name'),
@@ -128,6 +128,16 @@ void main() {
     await settle(tester);
     expect(find.text('Welcome back'), findsOneWidget);
     expect(box.get('lang'), 'en');
+    // Beautiful auth tabs: Register tab shows signup form, Login returns.
+    expect(find.byKey(const Key('auth-tabs')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('auth-tab-1')));
+    await settle(tester);
+    expect(find.text('Create your account'), findsOneWidget);
+    expect(find.text('Full name'), findsOneWidget);
+    expect(find.text('Create account'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('auth-tab-0')));
+    await settle(tester);
+    expect(find.text('Welcome back'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

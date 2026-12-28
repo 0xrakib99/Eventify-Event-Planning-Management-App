@@ -143,19 +143,78 @@ class _AuthScreenState extends State<AuthScreen> {
               left: 0,
               right: 0,
               height: 300,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: dark
-                        ? const [Color(0xFF3B2578), Color(0xFF1D1438)]
-                        : const [Color(0xFF5B2BD6), Color(0xFF8B5CF6)],
+                            ? const [
+                                Color(0xFF3B2578),
+                                Color(0xFF241547),
+                                Color(0xFF160E2E),
+                              ]
+                            : const [
+                                Color(0xFF4C1DCC),
+                                Color(0xFF6C3CE9),
+                                Color(0xFF9D6BFF),
+                              ],
                   ),
-                  borderRadius: const BorderRadius.vertical(
-                    bottom: Radius.circular(36),
+                        borderRadius: const BorderRadius.vertical(
+                          bottom: Radius.circular(40),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                  // Soft decorative circles (no icon), gently fading in.
+                  Positioned(
+                    top: -46,
+                    left: -34,
+                    child: LoginEntrance(
+                      child: Container(
+                        width: 150,
+                        height: 150,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.10),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 64,
+                    right: -52,
+                    child: LoginEntrance(
+                      delayMs: 160,
+                      child: Container(
+                        width: 170,
+                        height: 170,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.08),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 150,
+                    left: 36,
+                    child: LoginEntrance(
+                      delayMs: 260,
+                      child: Container(
+                        width: 14,
+                        height: 14,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.35),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             SafeArea(
@@ -180,7 +239,7 @@ class _AuthScreenState extends State<AuthScreen> {
                               'Eventify',
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                fontSize: 36,
+                                fontSize: 42,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: -0.5,
                                 color: Colors.white,
@@ -205,15 +264,10 @@ class _AuthScreenState extends State<AuthScreen> {
                             delayMs: 220,
                             child: Container(
                               key: const Key('login-card'),
-                              padding: const EdgeInsets.fromLTRB(
-                                22,
-                                24,
-                                22,
-                                18,
-                              ),
+                              padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
                               decoration: BoxDecoration(
                                 color: theme.colorScheme.surface,
-                                borderRadius: BorderRadius.circular(24),
+                                borderRadius: BorderRadius.circular(28),
                                 border: Border.all(
                                   color: dark
                                       ? const Color(0xFF332A52)
@@ -232,6 +286,83 @@ class _AuthScreenState extends State<AuthScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
+                                  if (mode != 2) ...[
+                                    Container(
+                                      key: const Key('auth-tabs'),
+                                      padding: const EdgeInsets.all(4),
+                                      decoration: BoxDecoration(
+                                        color: dark
+                                            ? const Color(0xFF241B42)
+                                            : const Color(0xFFF0EBFC),
+                                        borderRadius: BorderRadius.circular(999),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          for (final tab in [
+                                            (0, tr('Login')),
+                                            (1, tr('Register')),
+                                          ])
+                                            Expanded(
+                                              child: InkWell(
+                                                key: Key('auth-tab-${tab.$1}'),
+                                                borderRadius:
+                                                    BorderRadius.circular(999),
+                                                onTap: () => setState(
+                                                  () => mode = tab.$1,
+                                                ),
+                                                child: AnimatedContainer(
+                                                  duration: const Duration(
+                                                    milliseconds: 220,
+                                                  ),
+                                                  curve: Curves.easeOut,
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        vertical: 11,
+                                                      ),
+                                                  decoration: BoxDecoration(
+                                                    color: mode == tab.$1
+                                                        ? primaryColor
+                                                        : Colors.transparent,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          999,
+                                                        ),
+                                                    boxShadow: mode == tab.$1
+                                                        ? [
+                                                            BoxShadow(
+                                                              color: primaryColor
+                                                                  .withValues(
+                                                                    alpha: 0.35,
+                                                                  ),
+                                                              blurRadius: 12,
+                                                              offset:
+                                                                  const Offset(
+                                                                    0,
+                                                                    4,
+                                                                  ),
+                                                            ),
+                                                          ]
+                                                        : null,
+                                                  ),
+                                                  child: Text(
+                                                    tab.$2,
+                                                    textAlign: TextAlign.center,
+                                                    style: TextStyle(
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                      color: mode == tab.$1
+                                                          ? Colors.white
+                                                          : muted,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(height: 20),
+                                  ],
                                   Text(
                                     mode == 0
                                         ? tr('Welcome back')
@@ -343,6 +474,10 @@ class _AuthScreenState extends State<AuthScreen> {
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(16),
                                       ),
+                                      elevation: 6,
+                                      shadowColor: primaryColor.withValues(
+                                        alpha: 0.45,
+                                      ),
                                       textStyle: const TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w700,
@@ -356,19 +491,15 @@ class _AuthScreenState extends State<AuthScreen> {
                                           : tr('Reset password'),
                                     ),
                                   ),
-                                  const SizedBox(height: 8),
-                                  if (mode == 0)
-                                    TextButton(
-                                      onPressed: () => setState(() => mode = 1),
-                                      child: Text(tr('No account? Register')),
-                                    )
-                                  else
+                                  if (mode == 2) ...[
+                                    const SizedBox(height: 8),
                                     TextButton(
                                       onPressed: () => setState(() => mode = 0),
                                       child: Text(
                                         tr('Already have an account? Login'),
                                       ),
                                     ),
+                                  ],
                                 ],
                               ),
                             ),

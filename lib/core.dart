@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 
 const primaryColor = Color(0xFF6C3CE9);
 const bgColor = Color(0xFFF7F6FB);
-const appVersion = '1.0.0+9';
+const appVersion = '1.0.0+10';
 
 const eventColors = <Color>[
   Color(0xFF6C3CE9),
