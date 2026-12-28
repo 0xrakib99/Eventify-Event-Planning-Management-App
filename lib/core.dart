@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 
 const primaryColor = Color(0xFF6C3CE9);
 const bgColor = Color(0xFFF7F6FB);
-const appVersion = '1.0.0+10';
+const appVersion = '1.0.0+11';
 
 const eventColors = <Color>[
   Color(0xFF6C3CE9),
@@ -291,6 +291,14 @@ const bnStrings = <String, String>{
   'Saved': 'সংরক্ষিত হয়েছে',
   'Deleted': 'মুছে ফেলা হয়েছে',
   'Welcome back': 'আবার স্বাগতম',
+  'Sign Up': 'সাইন আপ',
+  'WELCOME BACK!': 'আবার স্বাগতম!',
+  'WELCOME!': 'স্বাগতম!',
+  "Don't have an account?": 'অ্যাকাউন্ট নেই?',
+  'We are happy to have you with us again. If you need anything, we are here to help.':
+      'আপনাকে আবার পেয়ে আমরা খুশি। কোনো দরকার হলে আমরা সাহায্যের জন্য আছি।',
+  'Create your account and start planning your events with us.':
+      'অ্যাকাউন্ট তৈরি করে আমাদের সাথে ইভেন্ট পরিকল্পনা শুরু করুন।',
   'Login to continue planning your events':
       'আপনার ইভেন্ট পরিকল্পনা চালিয়ে যেতে লগইন করুন',
   'Create an account to start planning':

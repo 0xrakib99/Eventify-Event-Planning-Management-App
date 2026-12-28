@@ -69,25 +69,16 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester);
-    expect(find.text('Welcome back'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('auth-tab-1')));
+    expect(find.text('WELCOME BACK!'), findsOneWidget);
+    expect(find.byKey(const Key('auth-diagonal')), findsOneWidget);
+    expect(find.text("Don't have an account?"), findsOneWidget);
+    await tester.tap(find.byKey(const Key('auth-switch-signup')));
     await settle(tester);
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Full name'),
-      'Rakib',
-    );
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Email'),
-      'rakib@test.com',
-    );
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Password'),
-      'secret1',
-    );
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Confirm password'),
-      'secret1',
-    );
+    // Underline fields: labels sit above the field, enter by order.
+    await tester.enterText(find.byType(TextFormField).at(0), 'Rakib');
+    await tester.enterText(find.byType(TextFormField).at(1), 'rakib@test.com');
+    await tester.enterText(find.byType(TextFormField).at(3), 'secret1');
+    await tester.enterText(find.byType(TextFormField).at(4), 'secret1');
     await tester.ensureVisible(find.text('Create account'));
     await tester.tap(find.text('Create account'));
     await settle(tester);
@@ -99,11 +90,11 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('login: language pill top-right switches Bangla/English', (
+  testWidgets('login: red diagonal design, language pill top-right switches', (
     tester,
   ) async {
     await pumpApp(tester);
-    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('WELCOME BACK!'), findsOneWidget);
     expect(find.byKey(const Key('login-card')), findsOneWidget);
     // Exactly one language switch, in the top-right corner.
     expect(find.byKey(const Key('login-language-pill')), findsOneWidget);
@@ -120,24 +111,27 @@ void main() {
     // Tap Bangla: whole login page switches.
     await tester.tap(find.byKey(const Key('login-language-bn')));
     await settle(tester);
-    expect(find.text('আবার স্বাগতম'), findsOneWidget);
+    expect(find.text('আবার স্বাগতম!'), findsOneWidget);
     expect(find.text('লগইন'), findsWidgets);
-    expect(find.text('Welcome back'), findsNothing);
+    expect(find.text('WELCOME BACK!'), findsNothing);
     // Tap English: back again, choice persisted in the store.
     await tester.tap(find.byKey(const Key('login-language-en')));
     await settle(tester);
-    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('WELCOME BACK!'), findsOneWidget);
     expect(box.get('lang'), 'en');
-    // Beautiful auth tabs: Register tab shows signup form, Login returns.
-    expect(find.byKey(const Key('auth-tabs')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('auth-tab-1')));
+    // Reference design: no tabs; Sign Up link shows signup, Login returns.
+    expect(find.byKey(const Key('auth-tabs')), findsNothing);
+    await tester.ensureVisible(find.byKey(const Key('auth-switch-signup')));
+    await tester.tap(find.byKey(const Key('auth-switch-signup')));
     await settle(tester);
-    expect(find.text('Create your account'), findsOneWidget);
+    expect(find.text('WELCOME!'), findsOneWidget);
+    expect(find.text('Sign Up'), findsOneWidget);
     expect(find.text('Full name'), findsOneWidget);
     expect(find.text('Create account'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('auth-tab-0')));
+    await tester.ensureVisible(find.byKey(const Key('auth-switch-login')));
+    await tester.tap(find.byKey(const Key('auth-switch-login')));
     await settle(tester);
-    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('WELCOME BACK!'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
