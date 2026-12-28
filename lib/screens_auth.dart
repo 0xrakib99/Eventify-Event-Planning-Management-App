@@ -35,7 +35,7 @@ class LoginEntrance extends StatelessWidget {
   }
 }
 
-/// Black card with the red diagonal panel on the right (reference design).
+/// Whole-screen black background with the red diagonal panel on the right.
 class AuthDiagonalPainter extends CustomPainter {
   const AuthDiagonalPainter();
 
@@ -275,50 +275,40 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0C12),
+      backgroundColor: const Color(0xFF10121C),
       body: Obx(() {
         final _ = langRx.value;
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Language: top-right corner, text only.
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [_languagePill()],
-                    ),
-                    const SizedBox(height: 14),
-                    LoginEntrance(
-                      child: Container(
-                        key: const Key('login-card'),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: _red, width: 1.4),
-                          boxShadow: [
-                            BoxShadow(
-                              color: _red.withValues(alpha: 0.35),
-                              blurRadius: 28,
-                              spreadRadius: 2,
+        // Whole screen: the black/red diagonal fills every edge,
+        // no card and no outer margins.
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            const CustomPaint(
+              key: Key('auth-diagonal'),
+              painter: AuthDiagonalPainter(),
+            ),
+            SafeArea(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(22, 12, 18, 20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // Language: top-right corner, text only.
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [_languagePill()],
                             ),
-                          ],
-                        ),
-                        child: ClipRect(
-                          child: CustomPaint(
-                            key: const Key('auth-diagonal'),
-                            painter: const AuthDiagonalPainter(),
-                            child: Form(
-                              key: formKey,
-                              child: Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  22,
-                                  26,
-                                  18,
-                                  24,
-                                ),
+                            const SizedBox(height: 28),
+                            LoginEntrance(
+                              child: Form(
+                                key: formKey,
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -491,7 +481,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                         delayMs: 160,
                                         child: Padding(
                                           padding: const EdgeInsets.only(
-                                            top: 44,
+                                            top: 64,
                                           ),
                                           child: Column(
                                             crossAxisAlignment:
@@ -535,35 +525,35 @@ class _AuthScreenState extends State<AuthScreen> {
                                 ),
                               ),
                             ),
-                          ),
+                            const SizedBox(height: 24),
+                            Text(
+                              tr(
+                                'Local account only - your data stays on this device.',
+                              ),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Color(0xFFD7DAE2),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              '${tr('Version')} $appVersion',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Color(0xFFD7DAE2),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    Text(
-                      tr(
-                        'Local account only - your data stays on this device.',
-                      ),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Color(0xFF9AA0AE),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '${tr('Version')} $appVersion',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Color(0xFF9AA0AE),
-                      ),
-                    ),
-                  ],
-                ),
+                  );
+                },
               ),
             ),
-          ),
+          ],
         );
       }),
     );
