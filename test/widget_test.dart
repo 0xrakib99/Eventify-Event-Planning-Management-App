@@ -84,6 +84,32 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('login: language pill top-right switches Bangla/English',
+      (tester) async {
+    await pumpApp(tester);
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.byKey(const Key('login-card')), findsOneWidget);
+    // Exactly one language switch, in the top-right corner.
+    expect(find.byKey(const Key('login-language-pill')), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
+    expect(find.text('বাংলা'), findsOneWidget);
+    final pill = tester.getRect(find.byKey(const Key('login-language-pill')));
+    expect(pill.top, lessThan(80));
+    expect(pill.right, greaterThan(300));
+    // Tap Bangla: whole login page switches.
+    await tester.tap(find.byKey(const Key('login-language-bn')));
+    await settle(tester);
+    expect(find.text('আবার স্বাগতম'), findsOneWidget);
+    expect(find.text('লগইন'), findsWidgets);
+    expect(find.text('Welcome back'), findsNothing);
+    // Tap English: back again, choice persisted in the store.
+    await tester.tap(find.byKey(const Key('login-language-en')));
+    await settle(tester);
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(box.get('lang'), 'en');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('tap-through: bottom nav, quick actions, forms save minimal',
       (tester) async {
     c.register('Rakib', 'rakib@test.com', '017', 'secret1');

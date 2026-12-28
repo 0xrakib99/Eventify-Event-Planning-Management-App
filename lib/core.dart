@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 
 const primaryColor = Color(0xFF6C3CE9);
 const bgColor = Color(0xFFF7F6FB);
-const appVersion = '1.0.0+5';
+const appVersion = '1.0.0+8';
 
 const eventColors = <Color>[
   Color(0xFF6C3CE9),
@@ -293,6 +293,12 @@ const bnStrings = <String, String>{
   'Saved': 'সংরক্ষিত হয়েছে',
   'Deleted': 'মুছে ফেলা হয়েছে',
   'Welcome back': 'আবার স্বাগতম',
+  'Login to continue planning your events':
+      'আপনার ইভেন্ট পরিকল্পনা চালিয়ে যেতে লগইন করুন',
+  'Create an account to start planning':
+      'পরিকল্পনা শুরু করতে অ্যাকাউন্ট তৈরি করুন',
+  'Set a new password for your account':
+      'আপনার অ্যাকাউন্টের জন্য নতুন পাসওয়ার্ড দিন',
   'Create your account': 'আপনার অ্যাকাউন্ট তৈরি করুন',
   'Local account only - your data stays on this device.':
       'শুধু লোকাল অ্যাকাউন্ট — আপনার ডেটা এই ডিভাইসেই থাকে।',

@@ -56,164 +56,336 @@ class _AuthScreenState extends State<AuthScreen> {
     Get.offAll(() => const ShellScreen());
   }
 
+  /// Language switch, pinned to the top-right of the login page.
+  Widget _languagePill(BuildContext context) {
+    final isBn = langRx.value == 'bn';
+    Widget option(String code, String label, bool selected) {
+      return InkWell(
+        key: Key('login-language-$code'),
+        borderRadius: BorderRadius.circular(999),
+        onTap: () => app.setLanguage(code),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          decoration: BoxDecoration(
+            color: selected ? Colors.white : Colors.transparent,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: selected ? primaryColor : Colors.white,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      key: const Key('login-language-pill'),
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Padding(
+            padding: EdgeInsets.only(left: 8, right: 2),
+            child: Icon(Icons.language, size: 16, color: Colors.white),
+          ),
+          option('en', 'English', !isBn),
+          option('bn', 'বাংলা', isBn),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final muted = theme.colorScheme.onSurface.withValues(alpha: 0.62);
     return Scaffold(
-      body: SafeArea(
-        child: Obx(() {
-          final _ = langRx.value;
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Form(
-              key: formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: 24),
-                  Center(
-                    child: Container(
-                      width: 84,
-                      height: 84,
-                      decoration: BoxDecoration(
-                        color: primaryColor,
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      child: const Icon(Icons.event_available,
-                          color: Colors.white, size: 44),
-                    ),
+      body: Obx(() {
+        final _ = langRx.value;
+        return Stack(
+          children: [
+            // Premium header band behind the brand + language pill.
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 300,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: dark
+                        ? const [Color(0xFF3B2578), Color(0xFF1D1438)]
+                        : const [Color(0xFF5B2BD6), Color(0xFF8B5CF6)],
                   ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Eventify',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.bold, color: primaryColor),
+                  borderRadius: const BorderRadius.vertical(
+                    bottom: Radius.circular(36),
                   ),
-                  Text(tr('Plan every event, easily'),
-                      textAlign: TextAlign.center),
-                  const SizedBox(height: 8),
-                  Text(
-                    tr('Local account only - your data stays on this device.'),
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 28),
-                  Text(
-                    mode == 0
-                        ? tr('Welcome back')
-                        : mode == 1
-                            ? tr('Create your account')
-                            : tr('Reset password'),
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleLarge
-                        ?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 16),
-                  if (mode == 1)
-                    formField(
-                        controller: nameC,
-                        label: tr('Full name'),
-                        icon: Icons.person),
-                  formField(
-                    controller: emailC,
-                    label: tr('Email'),
-                    icon: Icons.email,
-                    keyboardType: TextInputType.emailAddress,
-                    validator: (v) => isValidEmail(v ?? '')
-                        ? null
-                        : tr('Enter a valid email'),
-                  ),
-                  if (mode != 0)
-                    formField(
-                      controller: phoneC,
-                      label: tr('Phone'),
-                      icon: Icons.phone,
-                      keyboardType: TextInputType.phone,
-                      validator: mode == 1
-                          ? (_) => null
-                          : (v) => (v == null || v.trim().isEmpty)
-                              ? tr('This field is required')
-                              : null,
-                    ),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 14),
-                    child: TextFormField(
-                      controller: passC,
-                      obscureText: !showPass,
-                      decoration: InputDecoration(
-                        labelText:
-                            mode == 2 ? tr('New password') : tr('Password'),
-                        prefixIcon: const Icon(Icons.lock),
-                        suffixIcon: IconButton(
-                          icon: Icon(showPass
-                              ? Icons.visibility_off
-                              : Icons.visibility),
-                          onPressed: () => setState(() => showPass = !showPass),
-                        ),
-                      ),
-                      validator: (v) => (v == null || v.length < 6)
-                          ? tr('Password must be at least 6 characters')
-                          : null,
-                    ),
-                  ),
-                  if (mode != 0)
-                    formField(
-                      controller: confirmC,
-                      label: tr('Confirm password'),
-                      icon: Icons.lock_outline,
-                      obscure: !showPass,
-                      validator: (v) => v == passC.text
-                          ? null
-                          : tr('Passwords do not match'),
-                    ),
-                  FilledButton(
-                    onPressed: submit,
-                    child: Text(mode == 0
-                        ? tr('Login')
-                        : mode == 1
-                            ? tr('Create account')
-                            : tr('Reset password')),
-                  ),
-                  const SizedBox(height: 8),
-                  if (mode == 0) ...[
-                    TextButton(
-                      onPressed: () => setState(() => mode = 2),
-                      child: Text(tr('Forgot password?')),
-                    ),
-                    TextButton(
-                      onPressed: () => setState(() => mode = 1),
-                      child: Text(tr('No account? Register')),
-                    ),
-                  ] else
-                    TextButton(
-                      onPressed: () => setState(() => mode = 0),
-                      child: Text(tr('Already have an account? Login')),
-                    ),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      TextButton(
-                        onPressed: () => app.setLanguage('en'),
-                        child: const Text('English'),
-                      ),
-                      const Text('|'),
-                      TextButton(
-                        onPressed: () => app.setLanguage('bn'),
-                        child: const Text('বাংলা'),
-                      ),
-                    ],
-                  ),
-                  Text('${tr('Version')} $appVersion',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodySmall),
-                ],
+                ),
               ),
             ),
-          );
-        }),
-      ),
+            SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 460),
+                    child: Form(
+                      key: formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // Language: top-right corner.
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [_languagePill(context)],
+                          ),
+                          const SizedBox(height: 26),
+                          Center(
+                            child: Container(
+                              width: 86,
+                              height: 86,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(26),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black
+                                        .withValues(alpha: 0.18),
+                                    blurRadius: 24,
+                                    offset: const Offset(0, 10),
+                                  ),
+                                ],
+                              ),
+                              child: const Icon(
+                                Icons.event_available,
+                                color: primaryColor,
+                                size: 46,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          const Text(
+                            'Eventify',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 32,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.5,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            tr('Plan every event, easily'),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 15,
+                              color: Colors.white.withValues(alpha: 0.88),
+                            ),
+                          ),
+                          const SizedBox(height: 30),
+                          // Form card.
+                          Container(
+                            key: const Key('login-card'),
+                            padding: const EdgeInsets.fromLTRB(22, 24, 22, 18),
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.surface,
+                              borderRadius: BorderRadius.circular(24),
+                              border: Border.all(
+                                color: dark
+                                    ? const Color(0xFF332A52)
+                                    : const Color(0xFFE7E3F5),
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: primaryColor
+                                      .withValues(alpha: dark ? 0.22 : 0.12),
+                                  blurRadius: 30,
+                                  offset: const Offset(0, 14),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  mode == 0
+                                      ? tr('Welcome back')
+                                      : mode == 1
+                                          ? tr('Create your account')
+                                          : tr('Reset password'),
+                                  style: theme.textTheme.headlineSmall
+                                      ?.copyWith(
+                                          fontWeight: FontWeight.w800),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  mode == 0
+                                      ? tr(
+                                          'Login to continue planning your events')
+                                      : mode == 1
+                                          ? tr(
+                                              'Create an account to start planning')
+                                          : tr(
+                                              'Set a new password for your account'),
+                                  style: theme.textTheme.bodyMedium
+                                      ?.copyWith(color: muted),
+                                ),
+                                const SizedBox(height: 22),
+                                if (mode == 1)
+                                  formField(
+                                      controller: nameC,
+                                      label: tr('Full name'),
+                                      icon: Icons.person),
+                                formField(
+                                  controller: emailC,
+                                  label: tr('Email'),
+                                  icon: Icons.email,
+                                  keyboardType: TextInputType.emailAddress,
+                                  validator: (v) => isValidEmail(v ?? '')
+                                      ? null
+                                      : tr('Enter a valid email'),
+                                ),
+                                if (mode != 0)
+                                  formField(
+                                    controller: phoneC,
+                                    label: tr('Phone'),
+                                    icon: Icons.phone,
+                                    keyboardType: TextInputType.phone,
+                                    validator: mode == 1
+                                        ? (_) => null
+                                        : (v) =>
+                                            (v == null || v.trim().isEmpty)
+                                                ? tr('This field is required')
+                                                : null,
+                                  ),
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 14),
+                                  child: TextFormField(
+                                    controller: passC,
+                                    obscureText: !showPass,
+                                    decoration: InputDecoration(
+                                      labelText: mode == 2
+                                          ? tr('New password')
+                                          : tr('Password'),
+                                      prefixIcon: const Icon(Icons.lock),
+                                      suffixIcon: IconButton(
+                                        icon: Icon(showPass
+                                            ? Icons.visibility_off
+                                            : Icons.visibility),
+                                        onPressed: () => setState(
+                                            () => showPass = !showPass),
+                                      ),
+                                    ),
+                                    validator: (v) =>
+                                        (v == null || v.length < 6)
+                                            ? tr(
+                                                'Password must be at least 6 characters')
+                                            : null,
+                                  ),
+                                ),
+                                if (mode != 0)
+                                  formField(
+                                    controller: confirmC,
+                                    label: tr('Confirm password'),
+                                    icon: Icons.lock_outline,
+                                    obscure: !showPass,
+                                    validator: (v) => v == passC.text
+                                        ? null
+                                        : tr('Passwords do not match'),
+                                  ),
+                                if (mode == 0)
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: TextButton(
+                                      onPressed: () =>
+                                          setState(() => mode = 2),
+                                      child: Text(tr('Forgot password?')),
+                                    ),
+                                  ),
+                                const SizedBox(height: 6),
+                                FilledButton(
+                                  onPressed: submit,
+                                  style: FilledButton.styleFrom(
+                                    minimumSize: const Size.fromHeight(56),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    textStyle: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  child: Text(mode == 0
+                                      ? tr('Login')
+                                      : mode == 1
+                                          ? tr('Create account')
+                                          : tr('Reset password')),
+                                ),
+                                const SizedBox(height: 8),
+                                if (mode == 0)
+                                  TextButton(
+                                    onPressed: () =>
+                                        setState(() => mode = 1),
+                                    child: Text(tr('No account? Register')),
+                                  )
+                                else
+                                  TextButton(
+                                    onPressed: () =>
+                                        setState(() => mode = 0),
+                                    child: Text(
+                                        tr('Already have an account? Login')),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.lock_outline,
+                                  size: 15, color: muted),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  tr('Local account only - your data stays on this device.'),
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.bodySmall
+                                      ?.copyWith(color: muted),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            '${tr('Version')} $appVersion',
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodySmall
+                                ?.copyWith(color: muted),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      }),
     );
   }
 }

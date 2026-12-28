@@ -6,7 +6,7 @@ invitations, vendors, reminders, reports (PDF/CSV), Bangla + English,
 Light/Dark theme, currency choice.
 
 - App ID: `com.rakib.eventify`
-- Version: 1.0.0+5
+- Version: 1.0.0+8
 - Primary color: #6C3CE9, background #F7F6FB
 
 ## Run
@@ -29,3 +29,5 @@ python tool/generate_icons.py
 - v3: guest gift item (e.g. Glass) — money total + item list on Guests, event, dashboard and reports/PDF/CSV.
 
 - v4: tap guest name in list/event to open Guest Details (name, age, blood group, contact, gift money/item, edit/delete/check-in). Age/blood group/contact are optional in the guest form.
+
+- v8: language switch (English/বাংলা) at the top-right of the login page, premium login design.
