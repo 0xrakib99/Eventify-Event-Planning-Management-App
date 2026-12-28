@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 
 const primaryColor = Color(0xFF6C3CE9);
 const bgColor = Color(0xFFF7F6FB);
-const appVersion = '1.0.0+8';
+const appVersion = '1.0.0+9';
 
 const eventColors = <Color>[
   Color(0xFF6C3CE9),
@@ -18,91 +18,89 @@ const eventColors = <Color>[
 ];
 
 ThemeData lightTheme() => ThemeData(
-      useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: primaryColor,
-        brightness: Brightness.light,
-      ).copyWith(primary: primaryColor, surface: Colors.white),
-      scaffoldBackgroundColor: bgColor,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: bgColor,
-        foregroundColor: Color(0xFF1F1B2E),
-        elevation: 0,
-        centerTitle: false,
-      ),
-      cardTheme: CardThemeData(
-        color: Colors.white,
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xFFE7E3F5)),
-        ),
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: Colors.white,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFDCD6F2)),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFDCD6F2)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: primaryColor, width: 1.6),
-        ),
-      ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          backgroundColor: primaryColor,
-          foregroundColor: Colors.white,
-          minimumSize: const Size.fromHeight(50),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-      ),
-      chipTheme: ChipThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      ),
-    );
+  useMaterial3: true,
+  colorScheme: ColorScheme.fromSeed(
+    seedColor: primaryColor,
+    brightness: Brightness.light,
+  ).copyWith(primary: primaryColor, surface: Colors.white),
+  scaffoldBackgroundColor: bgColor,
+  appBarTheme: const AppBarTheme(
+    backgroundColor: bgColor,
+    foregroundColor: Color(0xFF1F1B2E),
+    elevation: 0,
+    centerTitle: false,
+  ),
+  cardTheme: CardThemeData(
+    color: Colors.white,
+    elevation: 0,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+      side: const BorderSide(color: Color(0xFFE7E3F5)),
+    ),
+  ),
+  inputDecorationTheme: InputDecorationTheme(
+    filled: true,
+    fillColor: Colors.white,
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: Color(0xFFDCD6F2)),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: Color(0xFFDCD6F2)),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: primaryColor, width: 1.6),
+    ),
+  ),
+  filledButtonTheme: FilledButtonThemeData(
+    style: FilledButton.styleFrom(
+      backgroundColor: primaryColor,
+      foregroundColor: Colors.white,
+      minimumSize: const Size.fromHeight(50),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ),
+  ),
+  chipTheme: ChipThemeData(
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+  ),
+);
 
 ThemeData darkTheme() => ThemeData(
-      useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: primaryColor,
-        brightness: Brightness.dark,
-      ).copyWith(primary: const Color(0xFF9D7BFF)),
-      scaffoldBackgroundColor: const Color(0xFF14101F),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: Color(0xFF14101F),
-        elevation: 0,
-        centerTitle: false,
-      ),
-      cardTheme: CardThemeData(
-        color: const Color(0xFF201A33),
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xFF332A52)),
-        ),
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: const Color(0xFF201A33),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-      ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          backgroundColor: primaryColor,
-          foregroundColor: Colors.white,
-          minimumSize: const Size.fromHeight(50),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-      ),
-    );
+  useMaterial3: true,
+  colorScheme: ColorScheme.fromSeed(
+    seedColor: primaryColor,
+    brightness: Brightness.dark,
+  ).copyWith(primary: const Color(0xFF9D7BFF)),
+  scaffoldBackgroundColor: const Color(0xFF14101F),
+  appBarTheme: const AppBarTheme(
+    backgroundColor: Color(0xFF14101F),
+    elevation: 0,
+    centerTitle: false,
+  ),
+  cardTheme: CardThemeData(
+    color: const Color(0xFF201A33),
+    elevation: 0,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+      side: const BorderSide(color: Color(0xFF332A52)),
+    ),
+  ),
+  inputDecorationTheme: InputDecorationTheme(
+    filled: true,
+    fillColor: const Color(0xFF201A33),
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+  ),
+  filledButtonTheme: FilledButtonThemeData(
+    style: FilledButton.styleFrom(
+      backgroundColor: primaryColor,
+      foregroundColor: Colors.white,
+      minimumSize: const Size.fromHeight(50),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ),
+  ),
+);
 
 /// Bangla translations. Keys are the English text; missing keys fall back
 /// to English so nothing ever renders blank.
@@ -130,7 +128,8 @@ const bnStrings = <String, String>{
   'Back to login': 'লগইনে ফিরুন',
   'This field is required': 'এই ঘরটি আবশ্যক',
   'Enter a valid email': 'সঠিক ইমেইল দিন',
-  'Password must be at least 6 characters': 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে',
+  'Password must be at least 6 characters':
+      'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে',
   'Passwords do not match': 'পাসওয়ার্ড মিলছে না',
   'Hello': 'হ্যালো',
   'Total Events': 'মোট ইভেন্ট',
@@ -153,8 +152,7 @@ const bnStrings = <String, String>{
   'Upcoming Events': 'আসন্ন ইভেন্ট',
   'Pending Tasks': 'বাকি কাজ',
   'No events yet': 'এখনো কোনো ইভেন্ট নেই',
-  'Create your first event to get started':
-      'শুরু করতে প্রথম ইভেন্ট তৈরি করুন',
+  'Create your first event to get started': 'শুরু করতে প্রথম ইভেন্ট তৈরি করুন',
   'No upcoming events': 'আসন্ন ইভেন্ট নেই',
   'Search events': 'ইভেন্ট খুঁজুন',
   'All': 'সব',

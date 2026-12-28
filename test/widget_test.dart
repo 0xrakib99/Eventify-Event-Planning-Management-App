@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:eventify/core.dart';
 import 'package:eventify/main.dart';
 import 'package:eventify/models.dart';
+import 'package:eventify/screens_auth.dart';
 import 'package:eventify/store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,7 +19,8 @@ void main() {
     dir = await Directory.systemTemp.createTemp('eventify_widget');
     Hive.init(dir.path);
     box = await Hive.openBox(
-        'eventify_widget_${DateTime.now().microsecondsSinceEpoch}');
+      'eventify_widget_${DateTime.now().microsecondsSinceEpoch}',
+    );
     Get.reset();
     c = Get.put(AppController(), permanent: true);
     await c.init(box);
@@ -43,10 +45,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
   }
 
-  Future<void> dragList(WidgetTester tester, double dy,
-      {bool last = false}) async {
-    final finder =
-        last ? find.byType(ListView).last : find.byType(ListView).first;
+  Future<void> dragList(
+    WidgetTester tester,
+    double dy, {
+    bool last = false,
+  }) async {
+    final finder = last
+        ? find.byType(ListView).last
+        : find.byType(ListView).first;
     await tester.drag(finder, Offset(0, dy));
     await settle(tester);
   }
@@ -59,20 +65,29 @@ void main() {
     await settle(tester);
   }
 
-  testWidgets('auth flow: register through real form lands on dashboard',
-      (tester) async {
+  testWidgets('auth flow: register through real form lands on dashboard', (
+    tester,
+  ) async {
     await pumpApp(tester);
     expect(find.text('Welcome back'), findsOneWidget);
     await tester.tap(find.text('No account? Register'));
     await settle(tester);
     await tester.enterText(
-        find.widgetWithText(TextFormField, 'Full name'), 'Rakib');
+      find.widgetWithText(TextFormField, 'Full name'),
+      'Rakib',
+    );
     await tester.enterText(
-        find.widgetWithText(TextFormField, 'Email'), 'rakib@test.com');
+      find.widgetWithText(TextFormField, 'Email'),
+      'rakib@test.com',
+    );
     await tester.enterText(
-        find.widgetWithText(TextFormField, 'Password'), 'secret1');
+      find.widgetWithText(TextFormField, 'Password'),
+      'secret1',
+    );
     await tester.enterText(
-        find.widgetWithText(TextFormField, 'Confirm password'), 'secret1');
+      find.widgetWithText(TextFormField, 'Confirm password'),
+      'secret1',
+    );
     await tester.ensureVisible(find.text('Create account'));
     await tester.tap(find.text('Create account'));
     await settle(tester);
@@ -84,8 +99,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('login: language pill top-right switches Bangla/English',
-      (tester) async {
+  testWidgets('login: language pill top-right switches Bangla/English', (
+    tester,
+  ) async {
     await pumpApp(tester);
     expect(find.text('Welcome back'), findsOneWidget);
     expect(find.byKey(const Key('login-card')), findsOneWidget);
@@ -93,6 +109,11 @@ void main() {
     expect(find.byKey(const Key('login-language-pill')), findsOneWidget);
     expect(find.text('English'), findsOneWidget);
     expect(find.text('বাংলা'), findsOneWidget);
+    // Text only: no globe/language icon in the pill.
+    expect(find.byIcon(Icons.language), findsNothing);
+    // Top logo icon removed; entrance animation present.
+    expect(find.byIcon(Icons.event_available), findsNothing);
+    expect(find.byType(LoginEntrance), findsWidgets);
     final pill = tester.getRect(find.byKey(const Key('login-language-pill')));
     expect(pill.top, lessThan(80));
     expect(pill.right, greaterThan(300));
@@ -110,18 +131,21 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('tap-through: bottom nav, quick actions, forms save minimal',
-      (tester) async {
+  testWidgets('tap-through: bottom nav, quick actions, forms save minimal', (
+    tester,
+  ) async {
     c.register('Rakib', 'rakib@test.com', '017', 'secret1');
-    c.addEvent(EventModel(
-      id: 'e1',
-      ownerEmail: c.myEmail,
-      title: 'Sister Wedding',
-      category: 'Wedding',
-      date: DateTime.now().add(const Duration(days: 20)),
-      budgetLimit: 200000,
-      venue: 'Dhaka',
-    ));
+    c.addEvent(
+      EventModel(
+        id: 'e1',
+        ownerEmail: c.myEmail,
+        title: 'Sister Wedding',
+        category: 'Wedding',
+        date: DateTime.now().add(const Duration(days: 20)),
+        budgetLimit: 200000,
+        venue: 'Dhaka',
+      ),
+    );
     await pumpApp(tester);
     expect(find.textContaining('Hello, Rakib'), findsOneWidget);
     expect(find.text('Sister Wedding'), findsWidgets);
@@ -162,7 +186,9 @@ void main() {
     await tester.tap(find.text('Add Task'));
     await settle(tester);
     await tester.enterText(
-        find.widgetWithText(TextFormField, 'Task title'), 'Book photographer');
+      find.widgetWithText(TextFormField, 'Task title'),
+      'Book photographer',
+    );
     await tester.tap(find.text('Save'));
     await settle(tester);
     expect(find.text('Book photographer'), findsOneWidget);
@@ -205,7 +231,9 @@ void main() {
     await tester.tap(find.text('Add Vendor'));
     await settle(tester);
     await tester.enterText(
-        find.widgetWithText(TextFormField, 'Vendor name'), 'Dhaka Catering');
+      find.widgetWithText(TextFormField, 'Vendor name'),
+      'Dhaka Catering',
+    );
     await tester.tap(find.text('Save'));
     await settle(tester);
     expect(find.text('Dhaka Catering'), findsOneWidget);
@@ -228,7 +256,9 @@ void main() {
     await tester.tap(find.text('New Event').first);
     await settle(tester);
     await tester.enterText(
-        find.widgetWithText(TextFormField, 'Event title'), 'Office Picnic');
+      find.widgetWithText(TextFormField, 'Event title'),
+      'Office Picnic',
+    );
     await tester.tap(find.text('Save'));
     await settle(tester);
     expect(c.myEvents.length, 2);
@@ -238,158 +268,186 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('event detail buttons: add guest/expense via detail, settings toggle language+theme',
-      (tester) async {
-    c.register('Rakib', 'rakib@test.com', '017', 'secret1');
-    c.addEvent(EventModel(
-      id: 'e1',
-      ownerEmail: c.myEmail,
-      title: 'Sister Wedding',
-      category: 'Wedding',
-      date: DateTime.now().add(const Duration(days: 20)),
-      budgetLimit: 200000,
-    ));
-    await pumpApp(tester);
+  testWidgets(
+    'event detail buttons: add guest/expense via detail, settings toggle language+theme',
+    (tester) async {
+      c.register('Rakib', 'rakib@test.com', '017', 'secret1');
+      c.addEvent(
+        EventModel(
+          id: 'e1',
+          ownerEmail: c.myEmail,
+          title: 'Sister Wedding',
+          category: 'Wedding',
+          date: DateTime.now().add(const Duration(days: 20)),
+          budgetLimit: 200000,
+        ),
+      );
+      await pumpApp(tester);
 
-    // Open event detail from dashboard card
-    await tester.ensureVisible(find.text('Sister Wedding').first);
-    await tester.tap(find.text('Sister Wedding').first);
-    await settle(tester);
-    expect(find.text('Event Details'), findsOneWidget);
+      // Open event detail from dashboard card
+      await tester.ensureVisible(find.text('Sister Wedding').first);
+      await tester.tap(find.text('Sister Wedding').first);
+      await settle(tester);
+      expect(find.text('Event Details'), findsOneWidget);
 
-    // Add guest minimal
-    await tester.ensureVisible(find.text('Add Guest'));
-    await tester.tap(find.text('Add Guest'));
-    await settle(tester);
-    await tester.enterText(
-        find.widgetWithText(TextFormField, 'Guest name'), 'Uncle Karim');
-    await tester.enterText(
-        find.widgetWithText(TextFormField, 'Address (optional)'), 'Mirpur, Dhaka');
-    await tester.enterText(
-        find.widgetWithText(TextFormField, 'Gift money (optional)'), '৫০০০');
-    await tester.enterText(
-        find.widgetWithText(
-            TextFormField, 'Gift item (optional, e.g. Glass)'),
-        'Glass');
-    await tester.tap(find.text('Save'));
-    await settle(tester);
-    expect(c.myGuests.length, 1);
-    expect(c.myGuests.first.giftMoney, 5000);
-    expect(c.myGuests.first.giftItem, 'Glass');
-    expect(find.textContaining('Glass'), findsWidgets);
-    // Tap guest name in list -> Guest Details
-    for (var i = 0; i < 8; i++) {
-      await tester.pump(const Duration(milliseconds: 500));
-    }
-    await dragList(tester, -300);
-    await tester.ensureVisible(find.text('Uncle Karim').first);
-    await settle(tester);
-    await tester.tap(find.text('Uncle Karim').first);
-    await settle(tester);
-    expect(find.text('Guest Details'), findsOneWidget);
-    // Details only: name, address, contact, blood group — nothing else
-    expect(find.text('Name'), findsOneWidget);
-    expect(find.text('Address'), findsOneWidget);
-    expect(find.text('Mirpur, Dhaka'), findsOneWidget);
-    expect(find.text('Contact'), findsOneWidget);
-    expect(find.text('Blood group'), findsOneWidget);
-    for (final absent in [
-      'Age', 'Event', 'Email', 'Group', 'RSVP', 'Plus ones',
-      'Checked in', 'Gift money', 'Gift item', 'Glass'
-    ]) {
-      expect(find.text(absent), findsNothing, reason: absent);
-    }
-    expect(find.textContaining('5,000'), findsNothing);
-    expect(find.text('Edit'), findsOneWidget);
-    // Edit from details: address, blood group, contact
-    await tester.ensureVisible(find.text('Edit'));
-    await tester.tap(find.text('Edit'));
-    await settle(tester);
-    await tester.enterText(
+      // Add guest minimal
+      await tester.ensureVisible(find.text('Add Guest'));
+      await tester.tap(find.text('Add Guest'));
+      await settle(tester);
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Guest name'),
+        'Uncle Karim',
+      );
+      await tester.enterText(
         find.widgetWithText(TextFormField, 'Address (optional)'),
-        'Uttara, Dhaka');
-    await tester.ensureVisible(find.text('Not given'));
-    await tester.tap(find.text('Not given'));
-    await settle(tester);
-    await tester.tap(find.text('B+').last);
-    await settle(tester);
-    await tester.ensureVisible(
-        find.widgetWithText(TextFormField, 'Contact (Phone)'));
-    await tester.enterText(
+        'Mirpur, Dhaka',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Gift money (optional)'),
+        '৫০০০',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Gift item (optional, e.g. Glass)'),
+        'Glass',
+      );
+      await tester.tap(find.text('Save'));
+      await settle(tester);
+      expect(c.myGuests.length, 1);
+      expect(c.myGuests.first.giftMoney, 5000);
+      expect(c.myGuests.first.giftItem, 'Glass');
+      expect(find.textContaining('Glass'), findsWidgets);
+      // Tap guest name in list -> Guest Details
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      await dragList(tester, -300);
+      await tester.ensureVisible(find.text('Uncle Karim').first);
+      await settle(tester);
+      await tester.tap(find.text('Uncle Karim').first);
+      await settle(tester);
+      expect(find.text('Guest Details'), findsOneWidget);
+      // Details only: name, address, contact, blood group — nothing else
+      expect(find.text('Name'), findsOneWidget);
+      expect(find.text('Address'), findsOneWidget);
+      expect(find.text('Mirpur, Dhaka'), findsOneWidget);
+      expect(find.text('Contact'), findsOneWidget);
+      expect(find.text('Blood group'), findsOneWidget);
+      for (final absent in [
+        'Age',
+        'Event',
+        'Email',
+        'Group',
+        'RSVP',
+        'Plus ones',
+        'Checked in',
+        'Gift money',
+        'Gift item',
+        'Glass',
+      ]) {
+        expect(find.text(absent), findsNothing, reason: absent);
+      }
+      expect(find.textContaining('5,000'), findsNothing);
+      expect(find.text('Edit'), findsOneWidget);
+      // Edit from details: address, blood group, contact
+      await tester.ensureVisible(find.text('Edit'));
+      await tester.tap(find.text('Edit'));
+      await settle(tester);
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Address (optional)'),
+        'Uttara, Dhaka',
+      );
+      await tester.ensureVisible(find.text('Not given'));
+      await tester.tap(find.text('Not given'));
+      await settle(tester);
+      await tester.tap(find.text('B+').last);
+      await settle(tester);
+      await tester.ensureVisible(
         find.widgetWithText(TextFormField, 'Contact (Phone)'),
-        '01712345678');
-    await tester.ensureVisible(find.text('Save'));
-    await tester.tap(find.text('Save'));
-    await settle(tester);
-    expect(c.myGuests.first.address, 'Uttara, Dhaka');
-    expect(c.myGuests.first.bloodGroup, 'B+');
-    expect(c.myGuests.first.phone, '01712345678');
-    expect(c.myGuests.first.giftMoney, 5000); // gift data preserved
-    expect(find.text('Guest Details'), findsOneWidget);
-    expect(find.text('Uttara, Dhaka'), findsOneWidget);
-    expect(find.text('B+'), findsOneWidget);
-    expect(find.text('01712345678'), findsOneWidget);
-    for (var i = 0; i < 8; i++) {
-      await tester.pump(const Duration(milliseconds: 500));
-    }
-    await tester.pageBack();
-    await settle(tester);
-    // Event screen: guest gave what/how much + total auto count
-    await tester.ensureVisible(find.text('Guest gifts'));
-    await settle(tester);
-    expect(find.text('Guest gifts'), findsOneWidget);
-    expect(find.text('Total amount'), findsOneWidget);
-    expect(find.text('Total gift money'), findsOneWidget);
-    expect(find.textContaining('Gave:'), findsWidgets);
-    expect(find.textContaining('Glass'), findsWidgets);
-    expect(find.textContaining('5,000'), findsWidgets);
-    // No duplicate gift-items card
-    expect(find.text('Gift items'), findsNothing);
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Contact (Phone)'),
+        '01712345678',
+      );
+      await tester.ensureVisible(find.text('Save'));
+      await tester.tap(find.text('Save'));
+      await settle(tester);
+      expect(c.myGuests.first.address, 'Uttara, Dhaka');
+      expect(c.myGuests.first.bloodGroup, 'B+');
+      expect(c.myGuests.first.phone, '01712345678');
+      expect(c.myGuests.first.giftMoney, 5000); // gift data preserved
+      expect(find.text('Guest Details'), findsOneWidget);
+      expect(find.text('Uttara, Dhaka'), findsOneWidget);
+      expect(find.text('B+'), findsOneWidget);
+      expect(find.text('01712345678'), findsOneWidget);
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      await tester.pageBack();
+      await settle(tester);
+      // Event screen: guest gave what/how much + total auto count
+      await tester.ensureVisible(find.text('Guest gifts'));
+      await settle(tester);
+      expect(find.text('Guest gifts'), findsOneWidget);
+      expect(find.text('Total amount'), findsOneWidget);
+      expect(find.text('Total gift money'), findsOneWidget);
+      expect(find.textContaining('Gave:'), findsWidgets);
+      expect(find.textContaining('Glass'), findsWidgets);
+      expect(find.textContaining('5,000'), findsWidgets);
+      // No duplicate gift-items card
+      expect(find.text('Gift items'), findsNothing);
 
-    // Add expense minimal (title + amount)
-    await dragList(tester, -300, last: true);
-    await tester.ensureVisible(find.text('Add Expense'));
-    await tester.tap(find.text('Add Expense'));
-    await settle(tester);
-    await tester.enterText(
-        find.widgetWithText(TextFormField, 'Expense title'), 'Hall booking');
-    await tester.enterText(
-        find.widgetWithText(TextFormField, 'Amount'), '50000');
-    await tester.tap(find.text('Save'));
-    await settle(tester);
-    expect(c.myExpenses.length, 1);
-    expect(find.textContaining('150,000'), findsWidgets); // 200000-50000 BD grouping or 150,000
-    await tester.pageBack();
-    await settle(tester);
+      // Add expense minimal (title + amount)
+      await dragList(tester, -300, last: true);
+      await tester.ensureVisible(find.text('Add Expense'));
+      await tester.tap(find.text('Add Expense'));
+      await settle(tester);
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Expense title'),
+        'Hall booking',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Amount'),
+        '50000',
+      );
+      await tester.tap(find.text('Save'));
+      await settle(tester);
+      expect(c.myExpenses.length, 1);
+      expect(
+        find.textContaining('150,000'),
+        findsWidgets,
+      ); // 200000-50000 BD grouping or 150,000
+      await tester.pageBack();
+      await settle(tester);
 
-    // Profile -> Settings: switch Bangla + Dark, leave and return
-    for (var i = 0; i < 8; i++) {
-      await tester.pump(const Duration(milliseconds: 500));
-    }
-    await tester.tap(find.text('Profile').last);
-    await settle(tester);
-    await dragList(tester, -300);
-    await tester.ensureVisible(find.text('Settings'));
-    await tester.tap(find.text('Settings'));
-    await settle(tester);
-    // Duplicate guard: Logout/Version live on Profile only
-    expect(find.text('Logout'), findsNothing);
-    expect(find.textContaining('Version 1.0.0'), findsNothing);
-    expect(find.text('Privacy Policy'), findsOneWidget);
-    await tester.tap(find.text('বাংলা'));
-    await settle(tester);
-    expect(langRx.value, 'bn');
-    await tester.tap(find.text('ডার্ক'));
-    await settle(tester);
-    expect(c.darkMode.value, isTrue);
-    await tester.pageBack();
-    await settle(tester);
-    for (var i = 0; i < 8; i++) {
-      await tester.pump(const Duration(milliseconds: 500));
-    }
-    expect(tester.takeException(), isNull);
-    // Restore for other tests
-    c.setLanguage('en');
-    c.setDark(false);
-  });
+      // Profile -> Settings: switch Bangla + Dark, leave and return
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      await tester.tap(find.text('Profile').last);
+      await settle(tester);
+      await dragList(tester, -300);
+      await tester.ensureVisible(find.text('Settings'));
+      await tester.tap(find.text('Settings'));
+      await settle(tester);
+      // Duplicate guard: Logout/Version live on Profile only
+      expect(find.text('Logout'), findsNothing);
+      expect(find.textContaining('Version 1.0.0'), findsNothing);
+      expect(find.text('Privacy Policy'), findsOneWidget);
+      await tester.tap(find.text('বাংলা'));
+      await settle(tester);
+      expect(langRx.value, 'bn');
+      await tester.tap(find.text('ডার্ক'));
+      await settle(tester);
+      expect(c.darkMode.value, isTrue);
+      await tester.pageBack();
+      await settle(tester);
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      expect(tester.takeException(), isNull);
+      // Restore for other tests
+      c.setLanguage('en');
+      c.setDark(false);
+    },
+  );
 }
