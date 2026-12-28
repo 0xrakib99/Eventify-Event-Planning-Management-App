@@ -69,12 +69,14 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester);
-    expect(find.text('WELCOME BACK!'), findsOneWidget);
-    expect(find.byKey(const Key('auth-diagonal')), findsOneWidget);
+    expect(find.text('Eventify'), findsOneWidget);
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.byKey(const Key('auth-diagonal')), findsNothing);
+    expect(find.text('WELCOME BACK!'), findsNothing);
     expect(find.text("Don't have an account?"), findsOneWidget);
     await tester.tap(find.byKey(const Key('auth-switch-signup')));
     await settle(tester);
-    // Underline fields: labels sit above the field, enter by order.
+    // Simple outlined fields, enter by order.
     await tester.enterText(find.byType(TextFormField).at(0), 'Rakib');
     await tester.enterText(find.byType(TextFormField).at(1), 'rakib@test.com');
     await tester.enterText(find.byType(TextFormField).at(3), 'secret1');
@@ -90,57 +92,52 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'login: whole-screen red diagonal, language pill top-right switches',
-    (tester) async {
-      await pumpApp(tester);
-      expect(find.text('WELCOME BACK!'), findsOneWidget);
-      // Whole screen: diagonal fills every edge, no card/margins.
-      expect(find.byKey(const Key('login-card')), findsNothing);
-      final diagonal = tester.getRect(find.byKey(const Key('auth-diagonal')));
-      expect(diagonal.left, 0);
-      expect(diagonal.top, 0);
-      expect(diagonal.width, 360);
-      expect(diagonal.height, 1000);
-      // Exactly one language switch, in the top-right corner.
-      expect(find.byKey(const Key('login-language-pill')), findsOneWidget);
-      expect(find.text('English'), findsOneWidget);
-      expect(find.text('বাংলা'), findsOneWidget);
-      // Text only: no globe/language icon in the pill.
-      expect(find.byIcon(Icons.language), findsNothing);
-      // Top logo icon removed; entrance animation present.
-      expect(find.byIcon(Icons.event_available), findsNothing);
-      expect(find.byType(LoginEntrance), findsWidgets);
-      final pill = tester.getRect(find.byKey(const Key('login-language-pill')));
-      expect(pill.top, lessThan(80));
-      expect(pill.right, greaterThan(300));
-      // Tap Bangla: whole login page switches.
-      await tester.tap(find.byKey(const Key('login-language-bn')));
-      await settle(tester);
-      expect(find.text('আবার স্বাগতম!'), findsOneWidget);
-      expect(find.text('লগইন'), findsWidgets);
-      expect(find.text('WELCOME BACK!'), findsNothing);
-      // Tap English: back again, choice persisted in the store.
-      await tester.tap(find.byKey(const Key('login-language-en')));
-      await settle(tester);
-      expect(find.text('WELCOME BACK!'), findsOneWidget);
-      expect(box.get('lang'), 'en');
-      // Reference design: no tabs; Sign Up link shows signup, Login returns.
-      expect(find.byKey(const Key('auth-tabs')), findsNothing);
-      await tester.ensureVisible(find.byKey(const Key('auth-switch-signup')));
-      await tester.tap(find.byKey(const Key('auth-switch-signup')));
-      await settle(tester);
-      expect(find.text('WELCOME!'), findsOneWidget);
-      expect(find.text('Sign Up'), findsOneWidget);
-      expect(find.text('Full name'), findsOneWidget);
-      expect(find.text('Create account'), findsOneWidget);
-      await tester.ensureVisible(find.byKey(const Key('auth-switch-login')));
-      await tester.tap(find.byKey(const Key('auth-switch-login')));
-      await settle(tester);
-      expect(find.text('WELCOME BACK!'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
+  testWidgets('login: simple screen, language pill top-right switches', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    expect(find.text('Eventify'), findsOneWidget);
+    expect(find.text('Welcome back'), findsOneWidget);
+    // Simple screen: no black/red diagonal design.
+    expect(find.byKey(const Key('auth-diagonal')), findsNothing);
+    expect(find.text('WELCOME BACK!'), findsNothing);
+    // Exactly one language switch, in the top-right corner.
+    expect(find.byKey(const Key('login-language-pill')), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
+    expect(find.text('বাংলা'), findsOneWidget);
+    // Text only: no globe/language icon in the pill.
+    expect(find.byIcon(Icons.language), findsNothing);
+    // Top logo icon removed; entrance animation present.
+    expect(find.byIcon(Icons.event_available), findsNothing);
+    expect(find.byType(LoginEntrance), findsWidgets);
+    final pill = tester.getRect(find.byKey(const Key('login-language-pill')));
+    expect(pill.top, lessThan(80));
+    expect(pill.right, greaterThan(300));
+    // Tap Bangla: whole login page switches.
+    await tester.tap(find.byKey(const Key('login-language-bn')));
+    await settle(tester);
+    expect(find.text('আবার স্বাগতম'), findsOneWidget);
+    expect(find.text('লগইন'), findsWidgets);
+    expect(find.text('Welcome back'), findsNothing);
+    // Tap English: back again, choice persisted in the store.
+    await tester.tap(find.byKey(const Key('login-language-en')));
+    await settle(tester);
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(box.get('lang'), 'en');
+    // No tabs; Sign Up link shows signup, Login returns.
+    expect(find.byKey(const Key('auth-tabs')), findsNothing);
+    await tester.ensureVisible(find.byKey(const Key('auth-switch-signup')));
+    await tester.tap(find.byKey(const Key('auth-switch-signup')));
+    await settle(tester);
+    expect(find.text('Sign Up'), findsOneWidget);
+    expect(find.text('Full name'), findsOneWidget);
+    expect(find.text('Create account'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('auth-switch-login')));
+    await tester.tap(find.byKey(const Key('auth-switch-login')));
+    await settle(tester);
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('tap-through: bottom nav, quick actions, forms save minimal', (
     tester,

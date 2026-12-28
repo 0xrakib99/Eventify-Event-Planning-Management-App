@@ -6,7 +6,7 @@ import 'logic.dart';
 import 'screens_main.dart';
 import 'widgets.dart';
 
-/// Subtle fade + slide-up entrance for the auth card.
+/// Subtle fade + slide-up entrance for the auth form.
 class LoginEntrance extends StatelessWidget {
   const LoginEntrance({super.key, required this.child, this.delayMs = 0});
   final Widget child;
@@ -35,33 +35,6 @@ class LoginEntrance extends StatelessWidget {
   }
 }
 
-/// Whole-screen black background with the red diagonal panel on the right.
-class AuthDiagonalPainter extends CustomPainter {
-  const AuthDiagonalPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final black = Paint()..color = const Color(0xFF10121C);
-    canvas.drawRect(Offset.zero & size, black);
-    final red = Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFF8F2418), Color(0xFFC93A24), Color(0xFFE4572E)],
-      ).createShader(Offset.zero & size);
-    final path = Path()
-      ..moveTo(size.width * 0.38, 0)
-      ..lineTo(size.width, 0)
-      ..lineTo(size.width, size.height)
-      ..lineTo(size.width * 0.70, size.height)
-      ..close();
-    canvas.drawPath(path, red);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
   @override
@@ -78,8 +51,6 @@ class _AuthScreenState extends State<AuthScreen> {
   final passC = TextEditingController();
   final confirmC = TextEditingController();
   bool showPass = false;
-
-  static const _red = Color(0xFFD6452B);
 
   @override
   void dispose() {
@@ -115,8 +86,9 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   /// Language switch, text only, pinned to the top-right corner.
-  Widget _languagePill() {
+  Widget _languagePill(BuildContext context) {
     final isBn = langRx.value == 'bn';
+    final scheme = Theme.of(context).colorScheme;
     Widget option(String code, String label, bool selected) {
       return InkWell(
         key: Key('login-language-$code'),
@@ -126,7 +98,7 @@ class _AuthScreenState extends State<AuthScreen> {
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
           decoration: BoxDecoration(
-            color: selected ? Colors.white : Colors.transparent,
+            color: selected ? primaryColor : Colors.transparent,
             borderRadius: BorderRadius.circular(999),
           ),
           child: Text(
@@ -134,7 +106,7 @@ class _AuthScreenState extends State<AuthScreen> {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: selected ? const Color(0xFF8F2418) : Colors.white,
+              color: selected ? Colors.white : scheme.onSurfaceVariant,
             ),
           ),
         ),
@@ -145,9 +117,9 @@ class _AuthScreenState extends State<AuthScreen> {
       key: const Key('login-language-pill'),
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.35),
+        color: scheme.surface,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.45)),
+        border: Border.all(color: scheme.outlineVariant),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -156,7 +128,6 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  /// Underline field like the reference: label above, icon at the right end.
   Widget _field({
     required TextEditingController controller,
     required String label,
@@ -166,54 +137,22 @@ class _AuthScreenState extends State<AuthScreen> {
     Widget? suffix,
     String? Function(String?)? validator,
   }) {
-    const line = Color(0xFF9AA0AE);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(fontSize: 13, color: Color(0xFFD7DAE2)),
-          ),
-          TextFormField(
-            controller: controller,
-            keyboardType: keyboardType,
-            obscureText: obscure,
-            style: const TextStyle(color: Colors.white, fontSize: 15),
-            cursorColor: _red,
-            decoration: InputDecoration(
-              isDense: true,
-              filled: false,
-              contentPadding: const EdgeInsets.only(top: 8, bottom: 8),
-              suffixIcon:
-                  suffix ??
-                  Icon(icon, size: 18, color: const Color(0xFF8A8F9C)),
-              suffixIconConstraints: const BoxConstraints(
-                minWidth: 32,
-                minHeight: 32,
-              ),
-              enabledBorder: const UnderlineInputBorder(
-                borderSide: BorderSide(color: line),
-              ),
-              focusedBorder: const UnderlineInputBorder(
-                borderSide: BorderSide(color: _red, width: 1.6),
-              ),
-              errorBorder: const UnderlineInputBorder(
-                borderSide: BorderSide(color: Color(0xFFFF7A66)),
-              ),
-              focusedErrorBorder: const UnderlineInputBorder(
-                borderSide: BorderSide(color: Color(0xFFFF7A66), width: 1.6),
-              ),
-              errorStyle: const TextStyle(color: Color(0xFFFF9A86)),
-            ),
-            validator:
-                validator ??
-                (v) => (v == null || v.trim().isEmpty)
-                    ? tr('This field is required')
-                    : null,
-          ),
-        ],
+      padding: const EdgeInsets.only(bottom: 14),
+      child: TextFormField(
+        controller: controller,
+        keyboardType: keyboardType,
+        obscureText: obscure,
+        decoration: InputDecoration(
+          labelText: label,
+          prefixIcon: Icon(icon, size: 20),
+          suffixIcon: suffix,
+        ),
+        validator:
+            validator ??
+            (v) => (v == null || v.trim().isEmpty)
+                ? tr('This field is required')
+                : null,
       ),
     );
   }
@@ -222,15 +161,12 @@ class _AuthScreenState extends State<AuthScreen> {
     return _field(
       controller: passC,
       label: label,
-      icon: Icons.lock,
+      icon: Icons.lock_outline,
       obscure: !showPass,
       suffix: IconButton(
-        padding: EdgeInsets.zero,
-        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
         icon: Icon(
-          showPass ? Icons.lock_open : Icons.lock,
-          size: 18,
-          color: const Color(0xFF8A8F9C),
+          showPass ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+          size: 20,
         ),
         onPressed: () => setState(() => showPass = !showPass),
       ),
@@ -240,287 +176,176 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  Widget _redButton(String label) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF9E2A1A), Color(0xFFE4572E)],
-        ),
-        borderRadius: BorderRadius.circular(999),
-        boxShadow: [
-          BoxShadow(
-            color: _red.withValues(alpha: 0.45),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: FilledButton(
-        onPressed: submit,
-        style: FilledButton.styleFrom(
-          backgroundColor: Colors.transparent,
-          shadowColor: Colors.transparent,
-          foregroundColor: Colors.white,
-          minimumSize: const Size.fromHeight(48),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(999),
-          ),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-        ),
-        child: Text(label),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFF10121C),
       body: Obx(() {
         final _ = langRx.value;
-        // Whole screen: the black/red diagonal fills every edge,
-        // no card and no outer margins.
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            const CustomPaint(
-              key: Key('auth-diagonal'),
-              painter: AuthDiagonalPainter(),
-            ),
-            SafeArea(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  return SingleChildScrollView(
+        return SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: Align(
+                    alignment: Alignment.topCenter,
                     child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: constraints.maxHeight,
-                      ),
+                      constraints: const BoxConstraints(maxWidth: 420),
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(22, 12, 18, 20),
+                        padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             // Language: top-right corner, text only.
                             Row(
                               mainAxisAlignment: MainAxisAlignment.end,
-                              children: [_languagePill()],
+                              children: [_languagePill(context)],
+                            ),
+                            const SizedBox(height: 36),
+                            LoginEntrance(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Text(
+                                    'Eventify',
+                                    textAlign: TextAlign.center,
+                                    style: theme.textTheme.headlineLarge
+                                        ?.copyWith(
+                                          fontWeight: FontWeight.w800,
+                                          color: primaryColor,
+                                        ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    mode == 0
+                                        ? tr('Welcome back')
+                                        : mode == 1
+                                        ? tr('Sign Up')
+                                        : tr('Reset password'),
+                                    textAlign: TextAlign.center,
+                                    style: theme.textTheme.titleLarge?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    tr(
+                                      'Login to continue planning your events',
+                                    ),
+                                    textAlign: TextAlign.center,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                             const SizedBox(height: 28),
                             LoginEntrance(
+                              delayMs: 120,
                               child: Form(
                                 key: formKey,
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
                                   children: [
-                                    // Form on the black side.
-                                    Expanded(
-                                      flex: 13,
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        children: [
-                                          Text(
-                                            mode == 0
-                                                ? tr('Login')
-                                                : mode == 1
-                                                ? tr('Sign Up')
-                                                : tr('Reset password'),
-                                            textAlign: TextAlign.center,
-                                            style: const TextStyle(
-                                              fontSize: 28,
-                                              fontWeight: FontWeight.w800,
-                                              color: Colors.white,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 26),
-                                          if (mode == 1)
-                                            _field(
-                                              controller: nameC,
-                                              label: tr('Full name'),
-                                              icon: Icons.person,
-                                            ),
-                                          _field(
-                                            controller: emailC,
-                                            label: tr('Email'),
-                                            icon: Icons.person,
-                                            keyboardType:
-                                                TextInputType.emailAddress,
-                                            validator: (v) =>
-                                                isValidEmail(v ?? '')
-                                                ? null
-                                                : tr('Enter a valid email'),
-                                          ),
-                                          if (mode != 0)
-                                            _field(
-                                              controller: phoneC,
-                                              label: tr('Phone'),
-                                              icon: Icons.phone,
-                                              keyboardType: TextInputType.phone,
-                                              validator: mode == 1
-                                                  ? (_) => null
-                                                  : (v) =>
-                                                        (v == null ||
-                                                            v.trim().isEmpty)
-                                                        ? tr(
-                                                            'This field is required',
-                                                          )
-                                                        : null,
-                                            ),
-                                          _passwordField(
-                                            label: mode == 2
-                                                ? tr('New password')
-                                                : tr('Password'),
-                                          ),
-                                          if (mode != 0)
-                                            _field(
-                                              controller: confirmC,
-                                              label: tr('Confirm password'),
-                                              icon: Icons.lock_outline,
-                                              obscure: !showPass,
-                                              validator: (v) => v == passC.text
-                                                  ? null
-                                                  : tr(
-                                                      'Passwords do not match',
-                                                    ),
-                                            ),
-                                          if (mode == 0)
-                                            Align(
-                                              alignment: Alignment.centerRight,
-                                              child: TextButton(
-                                                onPressed: () =>
-                                                    setState(() => mode = 2),
-                                                style: TextButton.styleFrom(
-                                                  foregroundColor: const Color(
-                                                    0xFFC9CDD6,
-                                                  ),
-                                                  padding: EdgeInsets.zero,
-                                                  minimumSize: const Size(
-                                                    0,
-                                                    32,
-                                                  ),
-                                                ),
-                                                child: Text(
-                                                  tr('Forgot password?'),
-                                                  style: const TextStyle(
-                                                    fontSize: 13,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          const SizedBox(height: 8),
-                                          _redButton(
-                                            mode == 0
-                                                ? tr('Login')
-                                                : mode == 1
-                                                ? tr('Create account')
-                                                : tr('Reset password'),
-                                          ),
-                                          const SizedBox(height: 18),
-                                          if (mode == 0) ...[
-                                            Text(
-                                              tr("Don't have an account?"),
-                                              textAlign: TextAlign.center,
-                                              style: const TextStyle(
-                                                fontSize: 13,
-                                                color: Color(0xFFD7DAE2),
-                                              ),
-                                            ),
-                                            Center(
-                                              child: TextButton(
-                                                key: const Key(
-                                                  'auth-switch-signup',
-                                                ),
-                                                onPressed: () =>
-                                                    setState(() => mode = 1),
-                                                style: TextButton.styleFrom(
-                                                  foregroundColor: _red,
-                                                  padding: EdgeInsets.zero,
-                                                  minimumSize: const Size(
-                                                    0,
-                                                    32,
-                                                  ),
-                                                ),
-                                                child: Text(
-                                                  tr('Sign Up'),
-                                                  style: const TextStyle(
-                                                    fontWeight: FontWeight.w700,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ] else
-                                            Center(
-                                              child: TextButton(
-                                                key: const Key(
-                                                  'auth-switch-login',
-                                                ),
-                                                onPressed: () =>
-                                                    setState(() => mode = 0),
-                                                style: TextButton.styleFrom(
-                                                  foregroundColor: Colors.white,
-                                                ),
-                                                child: Text(
-                                                  tr(
-                                                    'Already have an account? Login',
-                                                  ),
-                                                  textAlign: TextAlign.center,
-                                                  style: const TextStyle(
-                                                    fontSize: 13,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                        ],
+                                    if (mode == 1)
+                                      _field(
+                                        controller: nameC,
+                                        label: tr('Full name'),
+                                        icon: Icons.person_outline,
+                                      ),
+                                    _field(
+                                      controller: emailC,
+                                      label: tr('Email'),
+                                      icon: Icons.email_outlined,
+                                      keyboardType: TextInputType.emailAddress,
+                                      validator: (v) => isValidEmail(v ?? '')
+                                          ? null
+                                          : tr('Enter a valid email'),
+                                    ),
+                                    if (mode != 0)
+                                      _field(
+                                        controller: phoneC,
+                                        label: tr('Phone'),
+                                        icon: Icons.phone_outlined,
+                                        keyboardType: TextInputType.phone,
+                                        validator: mode == 1
+                                            ? (_) => null
+                                            : (v) =>
+                                                  (v == null ||
+                                                      v.trim().isEmpty)
+                                                  ? tr('This field is required')
+                                                  : null,
+                                      ),
+                                    _passwordField(
+                                      label: mode == 2
+                                          ? tr('New password')
+                                          : tr('Password'),
+                                    ),
+                                    if (mode != 0)
+                                      _field(
+                                        controller: confirmC,
+                                        label: tr('Confirm password'),
+                                        icon: Icons.lock_outline,
+                                        obscure: !showPass,
+                                        validator: (v) => v == passC.text
+                                            ? null
+                                            : tr('Passwords do not match'),
+                                      ),
+                                    if (mode == 0)
+                                      Align(
+                                        alignment: Alignment.centerRight,
+                                        child: TextButton(
+                                          onPressed: () =>
+                                              setState(() => mode = 2),
+                                          child: Text(tr('Forgot password?')),
+                                        ),
+                                      ),
+                                    const SizedBox(height: 8),
+                                    FilledButton(
+                                      onPressed: submit,
+                                      child: Text(
+                                        mode == 0
+                                            ? tr('Login')
+                                            : mode == 1
+                                            ? tr('Create account')
+                                            : tr('Reset password'),
                                       ),
                                     ),
-                                    const SizedBox(width: 14),
-                                    // Welcome text on the red diagonal.
-                                    Expanded(
-                                      flex: 7,
-                                      child: LoginEntrance(
-                                        delayMs: 160,
-                                        child: Padding(
-                                          padding: const EdgeInsets.only(
-                                            top: 64,
+                                    const SizedBox(height: 16),
+                                    if (mode == 0)
+                                      Wrap(
+                                        alignment: WrapAlignment.center,
+                                        crossAxisAlignment:
+                                            WrapCrossAlignment.center,
+                                        children: [
+                                          Text(tr("Don't have an account?")),
+                                          TextButton(
+                                            key: const Key(
+                                              'auth-switch-signup',
+                                            ),
+                                            onPressed: () =>
+                                                setState(() => mode = 1),
+                                            child: Text(tr('Sign Up')),
                                           ),
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.end,
-                                            children: [
-                                              Text(
-                                                mode == 0
-                                                    ? tr('WELCOME BACK!')
-                                                    : tr('WELCOME!'),
-                                                textAlign: TextAlign.right,
-                                                style: const TextStyle(
-                                                  fontSize: 24,
-                                                  height: 1.15,
-                                                  fontWeight: FontWeight.w900,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 12),
-                                              Text(
-                                                mode == 0
-                                                    ? tr(
-                                                        'We are happy to have you with us again. If you need anything, we are here to help.',
-                                                      )
-                                                    : tr(
-                                                        'Create your account and start planning your events with us.',
-                                                      ),
-                                                textAlign: TextAlign.right,
-                                                style: TextStyle(
-                                                  fontSize: 13,
-                                                  height: 1.45,
-                                                  color: Colors.white
-                                                      .withValues(alpha: 0.92),
-                                                ),
-                                              ),
-                                            ],
+                                        ],
+                                      )
+                                    else
+                                      Center(
+                                        child: TextButton(
+                                          key: const Key('auth-switch-login'),
+                                          onPressed: () =>
+                                              setState(() => mode = 0),
+                                          child: Text(
+                                            tr(
+                                              'Already have an account? Login',
+                                            ),
+                                            textAlign: TextAlign.center,
                                           ),
                                         ),
                                       ),
-                                    ),
                                   ],
                                 ),
                               ),
@@ -531,29 +356,27 @@ class _AuthScreenState extends State<AuthScreen> {
                                 'Local account only - your data stays on this device.',
                               ),
                               textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: Color(0xFFD7DAE2),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
                               ),
                             ),
                             const SizedBox(height: 6),
                             Text(
                               '${tr('Version')} $appVersion',
                               textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: Color(0xFFD7DAE2),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ],
                         ),
                       ),
                     ),
-                  );
-                },
-              ),
-            ),
-          ],
+                  ),
+                ),
+              );
+            },
+          ),
         );
       }),
     );
