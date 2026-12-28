@@ -143,25 +143,6 @@ class DashboardScreen extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 10),
-            Card(
-              child: ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: Color(0x1A10B981),
-                  child: Icon(Icons.card_giftcard, color: Color(0xFF10B981)),
-                ),
-                title: Text(tr('Total gift money')),
-                subtitle: Text(
-                    '${app.myGuests.where((g) => g.giftMoney > 0).length} ${tr('Guests')} • ${tr('Gift items')}: ${giftItemGuests(app.myGuests).length}'),
-                trailing: Text(
-                  fmtMoney(totalGiftMoney(app.myGuests), app.currency.value),
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ),
-            ),
             if (next != null) ...[
               SectionTitle(tr('Next Event')),
               Card(
@@ -321,7 +302,6 @@ class ProfileScreen extends StatelessWidget {
       body: Obx(() {
         final _ = langRx.value;
         final user = app.currentUser.value;
-        final unread = app.unreadCount;
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -371,33 +351,8 @@ class ProfileScreen extends StatelessWidget {
             Card(
               child: Column(
                 children: [
-                  _menu(Icons.task_alt, tr('Tasks'),
-                      () => Get.to(() => const TasksScreen())),
-                  _menu(Icons.calendar_month, tr('Calendar'),
-                      () => Get.to(() => const CalendarScreen())),
-                  _menu(Icons.mail, tr('Invitations'),
-                      () => Get.to(() => const InvitationsScreen())),
-                  _menu(Icons.storefront, tr('Vendors'),
-                      () => Get.to(() => const VendorsScreen())),
-                  ListTile(
-                    leading:
-                        const Icon(Icons.notifications, color: primaryColor),
-                    title: Text(tr('Notifications')),
-                    trailing: unread > 0
-                        ? Badge(label: Text('$unread'))
-                        : const Icon(Icons.chevron_right),
-                    onTap: () => Get.to(() => const NotificationsScreen()),
-                  ),
-                  _menu(Icons.bar_chart, tr('Reports'),
-                      () => Get.to(() => const ReportsScreen())),
                   _menu(Icons.settings, tr('Settings'),
                       () => Get.to(() => const SettingsScreen())),
-                  _menu(Icons.privacy_tip, tr('Privacy Policy'),
-                      () => Get.to(() => const InfoScreen(kind: 'privacy'))),
-                  _menu(Icons.description, tr('Terms & Conditions'),
-                      () => Get.to(() => const InfoScreen(kind: 'terms'))),
-                  _menu(Icons.info, tr('About'),
-                      () => Get.to(() => const InfoScreen(kind: 'about'))),
                 ],
               ),
             ),

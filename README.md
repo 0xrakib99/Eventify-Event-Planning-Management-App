@@ -6,7 +6,7 @@ invitations, vendors, reminders, reports (PDF/CSV), Bangla + English,
 Light/Dark theme, currency choice.
 
 - App ID: `com.rakib.eventify`
-- Version: 1.0.0+4
+- Version: 1.0.0+5
 - Primary color: #6C3CE9, background #F7F6FB
 
 ## Run

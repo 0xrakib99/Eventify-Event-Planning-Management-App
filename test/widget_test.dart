@@ -113,6 +113,14 @@ void main() {
     await tester.tap(find.text('Profile').last);
     await settle(tester);
     expect(find.text('rakib@test.com'), findsOneWidget);
+    // Duplicate guard: Profile keeps only Settings (features live on Home)
+    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('Tasks'), findsNothing);
+    expect(find.text('Calendar'), findsNothing);
+    expect(find.text('Invitations'), findsNothing);
+    expect(find.text('Vendors'), findsNothing);
+    expect(find.text('Reports'), findsNothing);
+    expect(find.text('Privacy Policy'), findsNothing);
     await tester.tap(find.text('Home').last);
     await settle(tester);
 
@@ -328,6 +336,10 @@ void main() {
     await tester.ensureVisible(find.text('Settings'));
     await tester.tap(find.text('Settings'));
     await settle(tester);
+    // Duplicate guard: Logout/Version live on Profile only
+    expect(find.text('Logout'), findsNothing);
+    expect(find.textContaining('Version 1.0.0'), findsNothing);
+    expect(find.text('Privacy Policy'), findsOneWidget);
     await tester.tap(find.text('বাংলা'));
     await settle(tester);
     expect(langRx.value, 'bn');

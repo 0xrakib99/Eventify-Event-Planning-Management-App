@@ -104,7 +104,6 @@ class EventCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final guests = app.guestsOf(event.id).length;
     final spent = totalSpent(app.expensesOf(event.id));
-    final gift = totalGiftMoney(app.guestsOf(event.id));
     return Card(
       margin: const EdgeInsets.only(bottom: 14),
       clipBehavior: Clip.antiAlias,
@@ -140,9 +139,6 @@ class EventCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                       '${tr('Guests')}: $guests  •  ${tr('Spent')}: ${fmtMoney(spent, app.currency.value)}  •  ${tr(event.status)}'),
-                  if (gift > 0)
-                    Text(
-                        '${tr('Total gift money')}: ${fmtMoney(gift, app.currency.value)}'),
                 ],
               ),
             ),
@@ -501,11 +497,6 @@ class EventDetailScreen extends StatelessWidget {
                       Get.to(() => InvitationsScreen(eventId: e.id)),
                   icon: const Icon(Icons.mail),
                   label: Text(tr('Invitation')),
-                ),
-                FilledButton.tonalIcon(
-                  onPressed: () => Get.to(() => const ReportsScreen()),
-                  icon: const Icon(Icons.bar_chart),
-                  label: Text(tr('Reports')),
                 ),
               ],
             ),

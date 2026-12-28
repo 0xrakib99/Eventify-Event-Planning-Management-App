@@ -12,7 +12,6 @@ import 'package:share_plus/share_plus.dart';
 import 'core.dart';
 import 'logic.dart';
 import 'models.dart';
-import 'screens_auth.dart';
 import 'screens_events.dart';
 import 'screens_guests_budget.dart';
 import 'widgets.dart';
@@ -1177,22 +1176,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 title: Text(tr(entry.key)),
                 trailing: Text(fmtMoney(entry.value, currency)),
               ),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.card_giftcard,
-                    color: Color(0xFF10B981)),
-                title: Text(tr('Total gift money')),
-                subtitle: Text(
-                    '${totals.giftGivers} ${tr('Guests')} • ${tr('Gift items')}: ${totals.giftItemCount}${totals.giftItemCount == 0 ? '' : '\n${giftItemGuests(guests).map((g) => '${g.name}: ${g.giftItem}').join(', ')}'}'),
-                trailing: Text(
-                  fmtMoney(totals.giftMoneyTotal, currency),
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ),
-            ),
             SectionTitle(tr('Guests by RSVP')),
             Card(
               child: Padding(
@@ -1354,19 +1337,6 @@ class SettingsScreen extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
-            OutlinedButton.icon(
-              onPressed: () {
-                app.logout();
-                Get.offAll(() => const AuthScreen());
-              },
-              icon: const Icon(Icons.logout, color: Colors.red),
-              label: Text(tr('Logout'),
-                  style: const TextStyle(color: Colors.red)),
-            ),
-            const SizedBox(height: 12),
-            Text('${tr('Version')} $appVersion',
-                textAlign: TextAlign.center),
           ],
         );
       }),
