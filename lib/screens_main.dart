@@ -5,7 +5,6 @@ import 'package:get/get.dart';
 
 import 'core.dart';
 import 'logic.dart';
-import 'screens_auth.dart';
 import 'screens_events.dart';
 import 'screens_guests_budget.dart';
 import 'screens_more.dart';
@@ -356,17 +355,9 @@ class ProfileScreen extends StatelessWidget {
                 ],
               ),
             ),
+            // No Logout button while authentication is bypassed (v14);
+            // the auth code is kept for later use.
             const SizedBox(height: 16),
-            OutlinedButton.icon(
-              onPressed: () {
-                app.logout();
-                Get.offAll(() => const AuthScreen());
-              },
-              icon: const Icon(Icons.logout, color: Colors.red),
-              label: Text(tr('Logout'),
-                  style: const TextStyle(color: Colors.red)),
-            ),
-            const SizedBox(height: 12),
             Text('${tr('Version')} $appVersion',
                 textAlign: TextAlign.center),
           ],

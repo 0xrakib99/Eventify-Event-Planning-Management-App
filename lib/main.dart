@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import 'core.dart';
-import 'screens_auth.dart';
 import 'screens_main.dart';
 import 'store.dart';
 
@@ -32,9 +31,9 @@ class EventifyApp extends StatelessWidget {
         theme: lightTheme(),
         darkTheme: darkTheme(),
         themeMode: dark ? ThemeMode.dark : ThemeMode.light,
-        home: controller.isLoggedIn
-            ? const ShellScreen()
-            : const AuthScreen(),
+        // Authentication is bypassed (v14): splash goes straight to Home.
+        // The auth code (screens_auth.dart, store auth) is kept for later.
+        home: const ShellScreen(),
       );
     });
   }

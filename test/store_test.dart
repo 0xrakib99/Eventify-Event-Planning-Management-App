@@ -140,4 +140,27 @@ void main() {
     expect(c.myEvents, isEmpty);
     expect(c.myGuests, isEmpty);
   });
+
+  test('auth bypass: fresh guest user, existing account auto-session',
+      () async {
+    // Fresh install (setUp init): local guest, already "signed in".
+    expect(c.isLoggedIn, isTrue);
+    expect(c.myEmail, 'local@eventify.app');
+    // Existing account: after logout + restart init, data is visible
+    // again without any login.
+    c.register('Rakib', 'rakib@test.com', '017', 'secret1');
+    c.addEvent(EventModel(
+      id: 'e1',
+      ownerEmail: c.myEmail,
+      title: 'Sister Wedding',
+      date: DateTime.now().add(const Duration(days: 20)),
+    ));
+    c.logout();
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    final c2 = AppController();
+    await c2.init(box);
+    expect(c2.isLoggedIn, isTrue);
+    expect(c2.currentUser.value!.email, 'rakib@test.com');
+    expect(c2.myEvents.single.title, 'Sister Wedding');
+  });
 }

@@ -6,7 +6,7 @@ invitations, vendors, reminders, reports (PDF/CSV), Bangla + English,
 Light/Dark theme, currency choice.
 
 - App ID: `com.rakib.eventify`
-- Version: 1.0.0+8
+- Version: 1.0.0+14
 - Primary color: #6C3CE9, background #F7F6FB
 
 ## Run
@@ -31,3 +31,8 @@ python tool/generate_icons.py
 - v4: tap guest name in list/event to open Guest Details (name, age, blood group, contact, gift money/item, edit/delete/check-in). Age/blood group/contact are optional in the guest form.
 
 - v8: language switch (English/বাংলা) at the top-right of the login page, premium login design.
+
+- v14: authentication bypassed — splash goes straight to Home, no
+  login/sign up screen and no Logout button. Auth code is kept in the
+  repo for later; existing account data stays visible, fresh installs
+  use a local guest user.

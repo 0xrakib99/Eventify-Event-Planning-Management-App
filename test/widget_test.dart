@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:eventify/core.dart';
 import 'package:eventify/main.dart';
 import 'package:eventify/models.dart';
-import 'package:eventify/screens_auth.dart';
 import 'package:eventify/store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -65,77 +64,53 @@ void main() {
     await settle(tester);
   }
 
-  testWidgets('auth flow: register through real form lands on dashboard', (
-    tester,
-  ) async {
+  testWidgets('auth bypass: fresh install opens Home, no login/signup',
+      (tester) async {
     await pumpApp(tester);
-    expect(find.text('Eventify'), findsOneWidget);
-    expect(find.text('Welcome back'), findsOneWidget);
-    expect(find.byKey(const Key('auth-diagonal')), findsNothing);
-    expect(find.text('WELCOME BACK!'), findsNothing);
-    expect(find.text("Don't have an account?"), findsOneWidget);
-    await tester.tap(find.byKey(const Key('auth-switch-signup')));
-    await settle(tester);
-    // Simple outlined fields, enter by order.
-    await tester.enterText(find.byType(TextFormField).at(0), 'Rakib');
-    await tester.enterText(find.byType(TextFormField).at(1), 'rakib@test.com');
-    await tester.enterText(find.byType(TextFormField).at(3), 'secret1');
-    await tester.enterText(find.byType(TextFormField).at(4), 'secret1');
-    await tester.ensureVisible(find.text('Create account'));
-    await tester.tap(find.text('Create account'));
-    await settle(tester);
-    expect(find.textContaining('Hello, Rakib'), findsOneWidget);
+    // Splash -> Home directly: dashboard, bottom nav, no auth screen.
+    expect(find.textContaining('Hello, Guest'), findsOneWidget);
     expect(find.text('Quick Actions'), findsOneWidget);
+    expect(find.text('Welcome back'), findsNothing);
+    expect(find.text('Sign Up'), findsNothing);
+    expect(find.text('Login'), findsNothing);
+    expect(find.byKey(const Key('login-language-pill')), findsNothing);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Events'), findsOneWidget);
+    expect(find.text('Guests'), findsOneWidget);
+    expect(find.text('Budget'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
+    // Profile has no Logout button while auth is bypassed.
+    await tester.tap(find.text('Profile').last);
+    await settle(tester);
+    expect(find.text('Guest'), findsOneWidget);
+    expect(find.text('Logout'), findsNothing);
+    expect(find.textContaining('Version 1.0.0+14'), findsOneWidget);
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 500));
     }
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('login: simple screen, language pill top-right switches', (
-    tester,
-  ) async {
+  testWidgets('auth bypass: existing account data visible without login',
+      (tester) async {
+    c.register('Rakib', 'rakib@test.com', '017', 'secret1');
+    c.addEvent(EventModel(
+      id: 'e1',
+      ownerEmail: c.myEmail,
+      title: 'Sister Wedding',
+      date: DateTime.now().add(const Duration(days: 20)),
+    ));
+    c.logout();
+    expect(c.isLoggedIn, isFalse);
+    // Simulate app restart: init runs again and bypasses auth.
+    final c2 = AppController();
+    await c2.init(box);
+    Get.delete<AppController>(force: true);
+    Get.put<AppController>(c2, permanent: true);
     await pumpApp(tester);
-    expect(find.text('Eventify'), findsOneWidget);
-    expect(find.text('Welcome back'), findsOneWidget);
-    // Simple screen: no black/red diagonal design.
-    expect(find.byKey(const Key('auth-diagonal')), findsNothing);
-    expect(find.text('WELCOME BACK!'), findsNothing);
-    // Exactly one language switch, in the top-right corner.
-    expect(find.byKey(const Key('login-language-pill')), findsOneWidget);
-    expect(find.text('English'), findsOneWidget);
-    expect(find.text('বাংলা'), findsOneWidget);
-    // Text only: no globe/language icon in the pill.
-    expect(find.byIcon(Icons.language), findsNothing);
-    // Top logo icon removed; entrance animation present.
-    expect(find.byIcon(Icons.event_available), findsNothing);
-    expect(find.byType(LoginEntrance), findsWidgets);
-    final pill = tester.getRect(find.byKey(const Key('login-language-pill')));
-    expect(pill.top, lessThan(80));
-    expect(pill.right, greaterThan(300));
-    // Tap Bangla: whole login page switches.
-    await tester.tap(find.byKey(const Key('login-language-bn')));
-    await settle(tester);
-    expect(find.text('আবার স্বাগতম'), findsOneWidget);
-    expect(find.text('লগইন'), findsWidgets);
+    expect(find.textContaining('Hello, Rakib'), findsOneWidget);
+    expect(find.text('Sister Wedding'), findsWidgets);
     expect(find.text('Welcome back'), findsNothing);
-    // Tap English: back again, choice persisted in the store.
-    await tester.tap(find.byKey(const Key('login-language-en')));
-    await settle(tester);
-    expect(find.text('Welcome back'), findsOneWidget);
-    expect(box.get('lang'), 'en');
-    // No tabs; Sign Up link shows signup, Login returns.
-    expect(find.byKey(const Key('auth-tabs')), findsNothing);
-    await tester.ensureVisible(find.byKey(const Key('auth-switch-signup')));
-    await tester.tap(find.byKey(const Key('auth-switch-signup')));
-    await settle(tester);
-    expect(find.text('Sign Up'), findsOneWidget);
-    expect(find.text('Full name'), findsOneWidget);
-    expect(find.text('Create account'), findsOneWidget);
-    await tester.ensureVisible(find.byKey(const Key('auth-switch-login')));
-    await tester.tap(find.byKey(const Key('auth-switch-login')));
-    await settle(tester);
-    expect(find.text('Welcome back'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -181,6 +156,7 @@ void main() {
     expect(find.text('Vendors'), findsNothing);
     expect(find.text('Reports'), findsNothing);
     expect(find.text('Privacy Policy'), findsNothing);
+    expect(find.text('Logout'), findsNothing);
     await tester.tap(find.text('Home').last);
     await settle(tester);
 

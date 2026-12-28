@@ -163,6 +163,29 @@ class AppController extends GetxController {
         if (u.email == session) currentUser.value = u;
       }
     }
+    // Authentication bypass (v14): no login screen, Home opens directly.
+    // Keep the existing account signed in so its events/guests stay
+    // visible; on a fresh install create a local guest user so new data
+    // has an owner. Auth code below is kept untouched for later use.
+    if (currentUser.value == null) {
+      if (users.isNotEmpty) {
+        // Prefer a real account over the local guest user.
+        final real =
+            users.where((u) => u.email != 'local@eventify.app').toList();
+        currentUser.value = real.isNotEmpty ? real.first : users.first;
+      } else {
+        final guest = UserModel(
+          name: 'Guest',
+          email: 'local@eventify.app',
+          phone: '',
+          passwordHash: '',
+        );
+        users.add(guest);
+        saveUsers();
+        currentUser.value = guest;
+      }
+      _box.put('session', currentUser.value!.email);
+    }
     applyTheme();
   }
 
