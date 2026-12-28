@@ -192,44 +192,78 @@ class DashboardScreen extends StatelessWidget {
                 ),
               ),
             ],
-            SectionTitle(tr('Quick Actions')),
-            GridView.count(
-              crossAxisCount: 4,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-              childAspectRatio: 0.82,
-              children: [
-                _quick(Icons.add_circle, tr('New Event'),
-                    () => Get.to(() => const EventFormScreen())),
-                _quick(Icons.person_add, tr('Add Guest'), () {
-                  if (active.isEmpty) {
-                    snack(tr('Create your first event to get started'));
+            const SizedBox(height: 18),
+            // All quick actions live in this one popup button (v15).
+            PopupMenuButton<String>(
+              key: const Key('quick-actions-popup'),
+              tooltip: tr('Quick Actions'),
+              position: PopupMenuPosition.under,
+              onSelected: (action) {
+                switch (action) {
+                  case 'new-event':
                     Get.to(() => const EventFormScreen());
-                  } else {
-                    Get.to(() => GuestFormScreen(eventId: active.first.id));
-                  }
-                }),
-                _quick(Icons.payments, tr('Add Expense'), () {
-                  if (active.isEmpty) {
-                    snack(tr('Create your first event to get started'));
-                    Get.to(() => const EventFormScreen());
-                  } else {
-                    Get.to(() => ExpenseFormScreen(eventId: active.first.id));
-                  }
-                }),
-                _quick(Icons.task_alt, tr('Tasks'),
-                    () => Get.to(() => const TasksScreen())),
-                _quick(Icons.calendar_month, tr('Calendar'),
-                    () => Get.to(() => const CalendarScreen())),
-                _quick(Icons.mail, tr('Invitations'),
-                    () => Get.to(() => const InvitationsScreen())),
-                _quick(Icons.storefront, tr('Vendors'),
-                    () => Get.to(() => const VendorsScreen())),
-                _quick(Icons.bar_chart, tr('Reports'),
-                    () => Get.to(() => const ReportsScreen())),
+                  case 'add-guest':
+                    if (active.isEmpty) {
+                      snack(tr('Create your first event to get started'));
+                      Get.to(() => const EventFormScreen());
+                    } else {
+                      Get.to(
+                          () => GuestFormScreen(eventId: active.first.id));
+                    }
+                  case 'add-expense':
+                    if (active.isEmpty) {
+                      snack(tr('Create your first event to get started'));
+                      Get.to(() => const EventFormScreen());
+                    } else {
+                      Get.to(
+                          () => ExpenseFormScreen(eventId: active.first.id));
+                    }
+                  case 'tasks':
+                    Get.to(() => const TasksScreen());
+                  case 'calendar':
+                    Get.to(() => const CalendarScreen());
+                  case 'invitations':
+                    Get.to(() => const InvitationsScreen());
+                  case 'vendors':
+                    Get.to(() => const VendorsScreen());
+                  case 'reports':
+                    Get.to(() => const ReportsScreen());
+                }
+              },
+              itemBuilder: (context) => [
+                _quickItem('new-event', Icons.add_circle, tr('New Event')),
+                _quickItem('add-guest', Icons.person_add, tr('Add Guest')),
+                _quickItem(
+                    'add-expense', Icons.payments, tr('Add Expense')),
+                _quickItem('tasks', Icons.task_alt, tr('Tasks')),
+                _quickItem(
+                    'calendar', Icons.calendar_month, tr('Calendar')),
+                _quickItem('invitations', Icons.mail, tr('Invitations')),
+                _quickItem('vendors', Icons.storefront, tr('Vendors')),
+                _quickItem('reports', Icons.bar_chart, tr('Reports')),
               ],
+              child: Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                decoration: BoxDecoration(
+                  color: primaryColor,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.bolt, color: Colors.white),
+                    const SizedBox(width: 10),
+                    Text(tr('Quick Actions'),
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold)),
+                    const Spacer(),
+                    const Icon(Icons.arrow_drop_down, color: Colors.white),
+                  ],
+                ),
+              ),
             ),
             SectionTitle(tr('Upcoming Events')),
             if (upcoming.isEmpty)
@@ -263,30 +297,16 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  Widget _quick(IconData icon, String label, VoidCallback onTap) {
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            CircleAvatar(
-              radius: 20,
-              backgroundColor: primaryColor.withValues(alpha: 0.12),
-              child: Icon(icon, color: primaryColor, size: 20),
-            ),
-            const SizedBox(height: 6),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(label,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 11)),
-            ),
-          ],
-        ),
+  PopupMenuItem<String> _quickItem(
+      String value, IconData icon, String label) {
+    return PopupMenuItem<String>(
+      value: value,
+      child: Row(
+        children: [
+          Icon(icon, color: primaryColor),
+          const SizedBox(width: 12),
+          Text(label),
+        ],
       ),
     );
   }

@@ -528,15 +528,15 @@ class EventDetailScreen extends StatelessWidget {
                             ? '?'
                             : g.name[0].toUpperCase())),
                     title: Text(g.name),
-                    subtitle: Text(
-                      (g.giftMoney > 0 || g.giftItem.trim().isNotEmpty)
-                          ? '${tr('Gave')}: ${[
-                              if (g.giftMoney > 0)
-                                fmtMoney(g.giftMoney, app.currency.value),
-                              if (g.giftItem.trim().isNotEmpty) g.giftItem.trim(),
-                            ].join(' + ')}'
-                          : tr('Gave nothing yet'),
-                    ),
+                    subtitle: (g.giftMoney > 0 ||
+                            g.giftItem.trim().isNotEmpty)
+                        ? Text([
+                            if (g.giftMoney > 0)
+                              fmtMoney(g.giftMoney, app.currency.value),
+                            if (g.giftItem.trim().isNotEmpty)
+                              g.giftItem.trim(),
+                          ].join(' + '))
+                        : null,
                     trailing: g.giftMoney > 0
                         ? Text(
                             fmtMoney(g.giftMoney, app.currency.value),

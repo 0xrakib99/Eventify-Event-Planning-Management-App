@@ -69,7 +69,28 @@ void main() {
     await pumpApp(tester);
     // Splash -> Home directly: dashboard, bottom nav, no auth screen.
     expect(find.textContaining('Hello, Guest'), findsOneWidget);
+    // Quick actions: one popup button, grid labels hidden until tapped
     expect(find.text('Quick Actions'), findsOneWidget);
+    expect(find.byKey(const Key('quick-actions-popup')), findsOneWidget);
+    expect(find.text('Tasks'), findsNothing);
+    expect(find.text('Reports'), findsNothing);
+    await tester.tap(find.byKey(const Key('quick-actions-popup')));
+    await settle(tester);
+    for (final label in [
+      'New Event',
+      'Add Guest',
+      'Add Expense',
+      'Tasks',
+      'Calendar',
+      'Invitations',
+      'Vendors',
+      'Reports',
+    ]) {
+      expect(find.text(label), findsWidgets, reason: label);
+    }
+    await tester.tapAt(const Offset(10, 10));
+    await settle(tester);
+    expect(find.text('Tasks'), findsNothing);
     expect(find.text('Welcome back'), findsNothing);
     expect(find.text('Sign Up'), findsNothing);
     expect(find.text('Login'), findsNothing);
@@ -84,7 +105,7 @@ void main() {
     await settle(tester);
     expect(find.text('Guest'), findsOneWidget);
     expect(find.text('Logout'), findsNothing);
-    expect(find.textContaining('Version 1.0.0+14'), findsOneWidget);
+    expect(find.textContaining('Version 1.0.0+15'), findsOneWidget);
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 500));
     }
@@ -133,6 +154,17 @@ void main() {
     expect(find.textContaining('Hello, Rakib'), findsOneWidget);
     expect(find.text('Sister Wedding'), findsWidgets);
 
+    Future<void> openQuick(String label) async {
+      await dragList(tester, -350);
+      await tester.ensureVisible(
+          find.byKey(const Key('quick-actions-popup')));
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('quick-actions-popup')));
+      await settle(tester);
+      await tester.tap(find.text(label).last);
+      await settle(tester);
+    }
+
     // Bottom nav: Events -> Guests -> Budget -> Profile -> Home
     await tester.tap(find.text('Events').last);
     await settle(tester);
@@ -161,10 +193,7 @@ void main() {
     await settle(tester);
 
     // Quick action: Tasks opens, back works
-    await dragList(tester, -350);
-    await tester.ensureVisible(find.text('Tasks').first);
-    await tester.tap(find.text('Tasks').first);
-    await settle(tester);
+    await openQuick('Tasks');
     expect(find.text('No tasks yet'), findsOneWidget);
     // Add task through real form (minimal: title only)
     await tester.tap(find.text('Add Task'));
@@ -181,10 +210,7 @@ void main() {
     await settle(tester);
 
     // Quick action: Calendar month/week/day toggle
-    await dragList(tester, -350);
-    await tester.ensureVisible(find.text('Calendar').first);
-    await tester.tap(find.text('Calendar').first);
-    await settle(tester);
+    await openQuick('Calendar');
     await tester.tap(find.text('Week'));
     await settle(tester);
     await tester.tap(find.text('Day'));
@@ -197,10 +223,7 @@ void main() {
     await settle(tester);
 
     // Quick action: Invitations preview + copy button exists
-    await dragList(tester, -350);
-    await tester.ensureVisible(find.text('Invitations').first);
-    await tester.tap(find.text('Invitations').first);
-    await settle(tester);
+    await openQuick('Invitations');
     expect(find.text('You are invited!'), findsOneWidget);
     expect(find.text('Share'), findsOneWidget);
     expect(find.text('Copy'), findsOneWidget);
@@ -208,10 +231,7 @@ void main() {
     await settle(tester);
 
     // Quick action: Vendors, add vendor minimal
-    await dragList(tester, -350);
-    await tester.ensureVisible(find.text('Vendors').first);
-    await tester.tap(find.text('Vendors').first);
-    await settle(tester);
+    await openQuick('Vendors');
     await tester.tap(find.text('Add Vendor'));
     await settle(tester);
     await tester.enterText(
@@ -225,20 +245,14 @@ void main() {
     await settle(tester);
 
     // Quick action: Reports charts + export buttons
-    await dragList(tester, -350);
-    await tester.ensureVisible(find.text('Reports').first);
-    await tester.tap(find.text('Reports').first);
-    await settle(tester);
+    await openQuick('Reports');
     expect(find.text('Export PDF'), findsOneWidget);
     expect(find.text('Export CSV'), findsOneWidget);
     await tester.pageBack();
     await settle(tester);
 
     // New Event minimal form save (title only)
-    await dragList(tester, -350);
-    await tester.ensureVisible(find.text('New Event').first);
-    await tester.tap(find.text('New Event').first);
-    await settle(tester);
+    await openQuick('New Event');
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Event title'),
       'Office Picnic',
@@ -374,7 +388,7 @@ void main() {
       expect(find.text('Guest gifts'), findsOneWidget);
       expect(find.text('Total amount'), findsOneWidget);
       expect(find.text('Total gift money'), findsOneWidget);
-      expect(find.textContaining('Gave:'), findsWidgets);
+      expect(find.textContaining('Gave'), findsNothing); // no 'Gave' under guest name
       expect(find.textContaining('Glass'), findsWidgets);
       expect(find.textContaining('5,000'), findsWidgets);
       // No duplicate gift-items card
