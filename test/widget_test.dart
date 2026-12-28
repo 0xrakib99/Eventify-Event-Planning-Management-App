@@ -99,13 +99,17 @@ void main() {
     expect(find.text('Events'), findsOneWidget);
     expect(find.text('Guests'), findsOneWidget);
     expect(find.text('Budget'), findsOneWidget);
-    expect(find.text('Profile'), findsOneWidget);
+    // Profile is not in the bottom nav (no duplicate); it is the
+    // appbar icon beside notifications on Home.
+    expect(find.text('Profile'), findsNothing);
+    expect(find.byKey(const Key('profile-appbar-button')), findsOneWidget);
+    expect(find.byIcon(Icons.notifications_outlined), findsOneWidget);
     // Profile has no Logout button while auth is bypassed.
-    await tester.tap(find.text('Profile').last);
+    await tester.tap(find.byKey(const Key('profile-appbar-button')));
     await settle(tester);
     expect(find.text('Guest'), findsOneWidget);
     expect(find.text('Logout'), findsNothing);
-    expect(find.textContaining('Version 1.0.0+15'), findsOneWidget);
+    expect(find.textContaining('Version 1.0.0+16'), findsOneWidget);
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 500));
     }
@@ -165,7 +169,8 @@ void main() {
       await settle(tester);
     }
 
-    // Bottom nav: Events -> Guests -> Budget -> Profile -> Home
+    // Bottom nav: Events -> Guests -> Budget -> Home; Profile is the
+    // Home appbar icon beside notifications, not a bottom-nav tab.
     await tester.tap(find.text('Events').last);
     await settle(tester);
     expect(find.text('Search events'), findsOneWidget);
@@ -177,7 +182,10 @@ void main() {
     await tester.tap(find.text('Budget').last);
     await settle(tester);
     expect(find.text('Budget Left'), findsOneWidget);
-    await tester.tap(find.text('Profile').last);
+    await tester.tap(find.text('Home').last);
+    await settle(tester);
+    expect(find.text('Profile'), findsNothing);
+    await tester.tap(find.byKey(const Key('profile-appbar-button')));
     await settle(tester);
     expect(find.text('rakib@test.com'), findsOneWidget);
     // Duplicate guard: Profile keeps only Settings (features live on Home)
@@ -189,7 +197,7 @@ void main() {
     expect(find.text('Reports'), findsNothing);
     expect(find.text('Privacy Policy'), findsNothing);
     expect(find.text('Logout'), findsNothing);
-    await tester.tap(find.text('Home').last);
+    await tester.pageBack();
     await settle(tester);
 
     // Quick action: Tasks opens, back works
@@ -421,7 +429,7 @@ void main() {
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 500));
       }
-      await tester.tap(find.text('Profile').last);
+      await tester.tap(find.byKey(const Key('profile-appbar-button')));
       await settle(tester);
       await dragList(tester, -300);
       await tester.ensureVisible(find.text('Settings'));

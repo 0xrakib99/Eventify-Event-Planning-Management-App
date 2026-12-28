@@ -23,7 +23,6 @@ class _ShellScreenState extends State<ShellScreen> {
     EventsScreen(),
     GuestsScreen(),
     BudgetScreen(),
-    ProfileScreen(),
   ];
 
   @override
@@ -52,10 +51,6 @@ class _ShellScreenState extends State<ShellScreen> {
                 icon: const Icon(Icons.account_balance_wallet_outlined),
                 selectedIcon: const Icon(Icons.account_balance_wallet),
                 label: tr('Budget')),
-            NavigationDestination(
-                icon: const Icon(Icons.person_outline),
-                selectedIcon: const Icon(Icons.person),
-                label: tr('Profile')),
           ],
         ),
       );
@@ -83,6 +78,14 @@ class DashboardScreen extends StatelessWidget {
               onPressed: () => Get.to(() => const NotificationsScreen()),
             );
           }),
+          // Profile lives here, beside notifications (v16) — not in
+          // the bottom navigation, so there is no duplicate entry.
+          IconButton(
+            key: const Key('profile-appbar-button'),
+            tooltip: tr('Profile'),
+            icon: const Icon(Icons.person_outline),
+            onPressed: () => Get.to(() => const ProfileScreen()),
+          ),
         ],
       ),
       body: Obx(() {
