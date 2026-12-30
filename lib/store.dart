@@ -157,6 +157,7 @@ class AppController extends GetxController {
     currency.value = box.get('currency', defaultValue: 'BDT') as String;
     notificationsOn.value =
         box.get('notificationsOn', defaultValue: true) as bool;
+    hideAmountsRx.value = box.get('hideAmounts', defaultValue: false) as bool;
     final session = box.get('session') as String?;
     if (session != null) {
       for (final u in users) {
@@ -293,6 +294,11 @@ class AppController extends GetxController {
   void setCurrency(String c) {
     currency.value = c;
     _box.put('currency', c);
+  }
+
+  void setHideAmounts(bool hide) {
+    hideAmountsRx.value = hide;
+    _box.put('hideAmounts', hide);
   }
 
   void setNotifications(bool on) {

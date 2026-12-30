@@ -46,37 +46,9 @@ class GuestsScreen extends StatelessWidget {
       body: Obx(() {
         final _ = langRx.value;
         final list = app.myGuests;
-        final totals = guestTotals(list);
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
           children: [
-            // Guest count system (v18): Invited / Yes / Pending /
-            // Total Guests, auto-counted from the guest list.
-            Card(
-              key: const Key('guest-counts'),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(tr('Counts').toUpperCase(),
-                        style: const TextStyle(
-                            letterSpacing: 1.5,
-                            fontWeight: FontWeight.w600,
-                            color: primaryColor)),
-                    const SizedBox(height: 12),
-                    Row(children: [
-                      _guestCountBox(tr('Invited'), totals.total),
-                      _guestCountBox(tr('Yes'), totals.accepted),
-                      _guestCountBox(tr('Pending'), totals.pending),
-                      _guestCountBox(
-                          tr('Total Guests'), totals.expectedPeople),
-                    ]),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
             if (list.isEmpty)
               EmptyState(
                 icon: Icons.people_outline,
@@ -84,16 +56,17 @@ class GuestsScreen extends StatelessWidget {
                 subtitle: tr('Add your first guest'),
               )
             else
-              // Guest list: name, and only the address under it (v18).
-              for (final g in list)
+              // Numbered guest list only (v20): 1. Name, address under.
+              for (var i = 0; i < list.length; i++)
                 Card(
                   margin: const EdgeInsets.only(bottom: 10),
                   child: ListTile(
-                    title: Text(g.name),
-                    subtitle:
-                        Text(g.address.isEmpty ? tr('Not given') : g.address),
-                    onTap: () =>
-                        Get.to(() => GuestDetailsScreen(guestId: g.id)),
+                    title: Text('${i + 1}. ${list[i].name}'),
+                    subtitle: Text(list[i].address.isEmpty
+                        ? tr('Not given')
+                        : list[i].address),
+                    onTap: () => Get.to(
+                        () => GuestDetailsScreen(guestId: list[i].id)),
                   ),
                 ),
           ],
@@ -101,29 +74,6 @@ class GuestsScreen extends StatelessWidget {
       }),
     );
   }
-  Widget _guestCountBox(String label, int value) => Expanded(
-        child: Container(
-          margin: const EdgeInsets.only(right: 8),
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-          decoration: BoxDecoration(
-              color: const Color(0xFFF1E9D8),
-              borderRadius: BorderRadius.circular(8)),
-          child: Column(children: [
-            Text(label.toUpperCase(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    fontSize: 10, letterSpacing: 0.8, color: primaryColor)),
-            const SizedBox(height: 4),
-            Text('$value',
-                style: const TextStyle(
-                    fontFamily: 'serif',
-                    fontSize: 20,
-                    color: primaryColor,
-                    fontWeight: FontWeight.w600)),
-          ]),
-        ),
-      );
 }
 
 class GuestDetailsScreen extends StatelessWidget {

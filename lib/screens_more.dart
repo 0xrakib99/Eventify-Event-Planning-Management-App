@@ -1271,6 +1271,7 @@ class SettingsScreen extends StatelessWidget {
         final dark = app.darkMode.value;
         final currency = app.currency.value;
         final notif = app.notificationsOn.value;
+        final hideAmounts = hideAmountsRx.value;
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -1312,6 +1313,15 @@ class SettingsScreen extends StatelessWidget {
                     'Event and task reminders on this device'),
                 value: notif,
                 onChanged: app.setNotifications,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: SwitchListTile(
+                key: const Key('hide-amounts-switch'),
+                title: Text(tr('Hide amounts')),
+                value: hideAmounts,
+                onChanged: app.setHideAmounts,
               ),
             ),
             const SizedBox(height: 12),

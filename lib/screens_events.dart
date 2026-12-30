@@ -552,12 +552,26 @@ class EventDetailScreen extends StatelessWidget {
               key: const Key('guest-gift-totals'),
               child: Padding(
                 padding: const EdgeInsets.all(14),
-                child: Row(children: [
+                child: Column(children: [
+                  Row(children: [
+                    const Spacer(),
+                    IconButton(
+                      key: const Key('amount-hide-toggle'),
+                      tooltip: tr('Hide amounts'),
+                      icon: Icon(hideAmountsRx.value
+                          ? Icons.visibility_off
+                          : Icons.visibility),
+                      onPressed: () =>
+                          app.setHideAmounts(!hideAmountsRx.value),
+                    ),
+                  ]),
+                  Row(children: [
                   _giftTotalBox(tr('Money givers'), '${totals.giftGivers}'),
                   _giftTotalBox(tr('Total amount'),
                       fmtMoney(totals.giftMoneyTotal, app.currency.value)),
-                  _giftTotalBox(tr('Total gifts'), '${totals.giftItemCount}',
-                      last: true),
+                    _giftTotalBox(tr('Total gifts'), '${totals.giftItemCount}',
+                        last: true),
+                  ]),
                 ]),
               ),
             ),
@@ -573,25 +587,8 @@ class EventDetailScreen extends StatelessWidget {
                             ? '?'
                             : g.name[0].toUpperCase())),
                     title: Text(g.name),
-                    subtitle: (g.giftMoney > 0 ||
-                            g.giftItem.trim().isNotEmpty)
-                        ? Text([
-                            if (g.giftMoney > 0)
-                              fmtMoney(g.giftMoney, app.currency.value),
-                            if (g.giftItem.trim().isNotEmpty)
-                              g.giftItem.trim(),
-                          ].join(' + '))
-                        : null,
-                    trailing: g.giftMoney > 0
-                        ? Text(
-                            fmtMoney(g.giftMoney, app.currency.value),
-                            style: const TextStyle(
-                                fontWeight: FontWeight.bold),
-                          )
-                        : (g.giftItem.trim().isNotEmpty
-                            ? const Icon(Icons.redeem,
-                                color: Color(0xFF10B981))
-                            : null),
+                    subtitle:
+                        Text(g.address.isEmpty ? tr('Not given') : g.address),
                     onTap: () =>
                         Get.to(() => GuestDetailsScreen(guestId: g.id)),
                   ),

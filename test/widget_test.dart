@@ -24,6 +24,7 @@ void main() {
     c = Get.put(AppController(), permanent: true);
     await c.init(box);
     c.setLanguage('en');
+    c.setHideAmounts(false);
   });
 
   tearDown(() async {
@@ -113,7 +114,7 @@ void main() {
     await settle(tester);
     expect(find.text('Guest'), findsOneWidget);
     expect(find.text('Logout'), findsNothing);
-    expect(find.textContaining('Version 1.0.0+19'), findsOneWidget);
+    expect(find.textContaining('Version 1.0.0+20'), findsOneWidget);
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 500));
     }
@@ -338,7 +339,8 @@ void main() {
       expect(c.myGuests.length, 1);
       expect(c.myGuests.first.giftMoney, 5000);
       expect(c.myGuests.first.giftItem, 'Glass');
-      expect(find.textContaining('Glass'), findsWidgets);
+      expect(find.textContaining('Glass'), findsNothing); // row: address only
+      expect(find.text('Mirpur, Dhaka'), findsWidgets);
       // Tap guest name in list -> Guest Details
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 500));
@@ -422,8 +424,19 @@ void main() {
               matching: find.text('1')),
           findsNWidgets(2));
       expect(find.textContaining('Gave'), findsNothing); // no 'Gave' under guest name
-      expect(find.textContaining('Glass'), findsWidgets);
-      expect(find.textContaining('5,000'), findsWidgets);
+      // Under guest name only address: no gift item / amount in the row.
+      expect(find.textContaining('Glass'), findsNothing);
+      expect(find.text('Uttara, Dhaka'), findsWidgets);
+      expect(find.textContaining('5,000'), findsOneWidget); // total card only
+      // Amount hide option: eye toggle masks amounts, tap again shows.
+      await tester.ensureVisible(find.byKey(const Key('amount-hide-toggle')));
+      await tester.tap(find.byKey(const Key('amount-hide-toggle')));
+      await settle(tester);
+      expect(find.textContaining('5,000'), findsNothing);
+      expect(find.textContaining('••••'), findsWidgets);
+      await tester.tap(find.byKey(const Key('amount-hide-toggle')));
+      await settle(tester);
+      expect(find.textContaining('5,000'), findsOneWidget);
       // No duplicate gift-items card
       expect(find.text('Gift items'), findsNothing);
 
@@ -486,7 +499,7 @@ void main() {
   );
 
   testWidgets(
-      'guest counts system + list name/address only, quick popup kept',
+      'guest count removed, numbered list name/address only, quick popup kept',
       (tester) async {
     c.register('Rakib', 'rakib@test.com', '017', 'secret1');
     c.addEvent(EventModel(
@@ -520,25 +533,16 @@ void main() {
     expect(find.byKey(const Key('quick-actions-popup')), findsOneWidget);
     await tester.tap(find.text('Guests').last);
     await settle(tester);
-    // Counts: Invited 3, Yes 1, Pending 1, Total Guests 3 (1 + 2 plus-ones)
-    final counts = find.byKey(const Key('guest-counts'));
-    expect(counts, findsOneWidget);
-    for (final label in ['COUNTS', 'INVITED', 'YES', 'PENDING']) {
-      expect(find.descendant(of: counts, matching: find.text(label)),
-          findsOneWidget,
-          reason: label);
-    }
-    expect(
-        find.descendant(of: counts, matching: find.text('TOTAL GUESTS')),
-        findsOneWidget);
-    expect(find.descendant(of: counts, matching: find.text('3')),
-        findsNWidgets(2)); // Invited + Total Guests
-    expect(find.descendant(of: counts, matching: find.text('1')),
-        findsNWidgets(2)); // Yes + Pending
+    // Guest count card removed (v20): no counts on Guests screen.
+    expect(find.byKey(const Key('guest-counts')), findsNothing);
+    expect(find.text('COUNTS'), findsNothing);
+    expect(find.text('INVITED'), findsNothing);
+    // Numbered list: 1. Name, 2. Name, 3. Name.
+    expect(find.text('1. Uncle Karim'), findsOneWidget);
+    expect(find.text('2. Aunt Rina'), findsOneWidget);
+    expect(find.text('3. Cousin Sumon'), findsOneWidget);
     // List: name, only address under it — no contact/blood/gift/RSVP.
-    expect(find.text('Uncle Karim'), findsOneWidget);
     expect(find.text('Mirpur, Dhaka'), findsOneWidget);
-    expect(find.text('Aunt Rina'), findsOneWidget);
     expect(find.text('Uttara'), findsOneWidget);
     expect(find.text('01712345678'), findsNothing);
     expect(find.text('B+'), findsNothing);
@@ -547,7 +551,7 @@ void main() {
     expect(find.text('Accepted'), findsNothing);
     expect(find.text('Declined'), findsNothing);
     // Tap guest -> details still opens.
-    await tester.tap(find.text('Uncle Karim'));
+    await tester.tap(find.text('1. Uncle Karim'));
     await settle(tester);
     expect(find.text('Guest Details'), findsOneWidget);
     expect(tester.takeException(), isNull);

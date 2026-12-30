@@ -6,7 +6,7 @@ const primaryColor = Color(0xFF16264A); // navy (wedding planner design v17)
 const goldColor = Color(0xFFC9A86A);
 const creamColor = Color(0xFFFBF8F1);
 const bgColor = Color(0xFFF6F1E7); // cream
-const appVersion = '1.0.0+19';
+const appVersion = '1.0.0+20';
 
 const eventColors = <Color>[
   Color(0xFF16264A),
@@ -268,6 +268,7 @@ const bnStrings = <String, String>{
   'No vendors yet': 'এখনো ভেন্ডর নেই',
   'Add your first vendor': 'প্রথম ভেন্ডর যোগ করুন',
   'Notifications': 'নোটিফিকেশন',
+  'Hide amounts': 'টাকার পরিমাণ লুকান',
   'No notifications': 'নোটিফিকেশন নেই',
   'Mark all read': 'সব পড়া হয়েছে',
   'Clear all': 'সব মুছুন',
@@ -350,12 +351,16 @@ const bnStrings = <String, String>{
 /// Global language observable; reading it inside Obx rebuilds on change.
 final langRx = 'en'.obs;
 
+/// Hide-amounts toggle (v20): when on, every amount shows as dots.
+final hideAmountsRx = false.obs;
+
 String tr(String key) {
   if (langRx.value == 'bn') return bnStrings[key] ?? key;
   return key;
 }
 
 String fmtMoney(double amount, String currency) {
+  if (hideAmountsRx.value) return '••••';
   final symbol = switch (currency) {
     'USD' => '\$',
     'EUR' => '€',
