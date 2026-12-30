@@ -120,6 +120,21 @@ void main() {
       expect(csv, contains('Total gift money'));
     });
 
+    test('total card example: 5 guests, 3 money, 2 gift', () {
+      final guests = [
+        GuestModel(id: '1', eventId: 'e1', name: 'A', giftMoney: 2000),
+        GuestModel(id: '2', eventId: 'e1', name: 'B', giftMoney: 1000),
+        GuestModel(id: '3', eventId: 'e1', name: 'C', giftMoney: 500),
+        GuestModel(id: '4', eventId: 'e1', name: 'D', giftItem: 'Glass'),
+        GuestModel(id: '5', eventId: 'e1', name: 'E', giftItem: 'Plate set'),
+      ];
+      final t = guestTotals(guests);
+      expect(t.total, 5);
+      expect(t.giftGivers, 3);
+      expect(t.giftMoneyTotal, 3500);
+      expect(t.giftItemCount, 2);
+    });
+
     test('gift item glass: money total + item list hand-computed', () {
       // 1st guest 2000 taka, 2nd guest glass, 3rd nothing
       final guests = [

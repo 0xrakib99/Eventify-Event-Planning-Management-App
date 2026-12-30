@@ -546,8 +546,9 @@ class EventDetailScreen extends StatelessWidget {
               ),
             ),
             SectionTitle(tr('Guest gifts')),
-            // Total card (v19): how many guests gave money, the total
-            // amount, and total gift items — all auto-counted.
+            // Total card (v19/v22): total guests beside money givers,
+            // total amount, and total gift items — all auto-counted.
+            // Example: 5 guests, 3 gave money, 2 gave gifts.
             Card(
               key: const Key('guest-gift-totals'),
               child: Padding(
@@ -566,9 +567,10 @@ class EventDetailScreen extends StatelessWidget {
                     ),
                   ]),
                   Row(children: [
-                  _giftTotalBox(tr('Money givers'), '${totals.giftGivers}'),
-                  _giftTotalBox(tr('Total amount'),
-                      fmtMoney(totals.giftMoneyTotal, app.currency.value)),
+                    _giftTotalBox(tr('Total Guests'), '${totals.total}'),
+                    _giftTotalBox(tr('Money givers'), '${totals.giftGivers}'),
+                    _giftTotalBox(tr('Total amount'),
+                        fmtMoney(totals.giftMoneyTotal, app.currency.value)),
                     _giftTotalBox(tr('Total gifts'), '${totals.giftItemCount}',
                         last: true),
                   ]),
