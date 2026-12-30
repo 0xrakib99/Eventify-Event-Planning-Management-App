@@ -128,6 +128,7 @@ void main() {
         GuestModel(id: '3', eventId: 'e1', name: 'No Gift'),
       ];
       expect(totalGiftMoney(guests), 2000);
+      expect(guestTotals(guests).giftGivers, 1);
       expect(guestTotals(guests).giftItemCount, 1);
       expect(giftItemGuests(guests).single.name, 'Rahim');
       expect(giftItemGuests(guests).single.giftItem, 'Glass');

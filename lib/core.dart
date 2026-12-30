@@ -6,7 +6,7 @@ const primaryColor = Color(0xFF16264A); // navy (wedding planner design v17)
 const goldColor = Color(0xFFC9A86A);
 const creamColor = Color(0xFFFBF8F1);
 const bgColor = Color(0xFFF6F1E7); // cream
-const appVersion = '1.0.0+18';
+const appVersion = '1.0.0+19';
 
 const eventColors = <Color>[
   Color(0xFF16264A),
@@ -205,6 +205,8 @@ const bnStrings = <String, String>{
   'Gift items': 'উপহারের জিনিসসমূহ',
   'Guest gifts': 'অতিথির উপহার',
   'Total amount': 'মোট টাকা',
+  'Money givers': 'টাকা দিয়েছেন',
+  'Total gifts': 'মোট gift',
   'Enter a valid amount': 'সঠিক পরিমাণ দিন',
   'Group': 'গ্রুপ',
   'RSVP': 'RSVP',

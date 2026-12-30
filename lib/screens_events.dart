@@ -546,19 +546,19 @@ class EventDetailScreen extends StatelessWidget {
               ),
             ),
             SectionTitle(tr('Guest gifts')),
+            // Total card (v19): how many guests gave money, the total
+            // amount, and total gift items — all auto-counted.
             Card(
-              child: ListTile(
-                leading: const Icon(Icons.card_giftcard,
-                    color: Color(0xFF10B981)),
-                title: Text(tr('Total amount')),
-                subtitle: Text(tr('Total gift money')),
-                trailing: Text(
-                  fmtMoney(totals.giftMoneyTotal, app.currency.value),
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
+              key: const Key('guest-gift-totals'),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(children: [
+                  _giftTotalBox(tr('Money givers'), '${totals.giftGivers}'),
+                  _giftTotalBox(tr('Total amount'),
+                      fmtMoney(totals.giftMoneyTotal, app.currency.value)),
+                  _giftTotalBox(tr('Total gifts'), '${totals.giftItemCount}',
+                      last: true),
+                ]),
               ),
             ),
             const SizedBox(height: 8),
@@ -632,4 +632,31 @@ class EventDetailScreen extends StatelessWidget {
       );
     });
   }
+  Widget _giftTotalBox(String label, String value, {bool last = false}) =>
+      Expanded(
+        child: Container(
+          margin: EdgeInsets.only(right: last ? 0 : 8),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+          decoration: BoxDecoration(
+              color: const Color(0xFFF1E9D8),
+              borderRadius: BorderRadius.circular(8)),
+          child: Column(children: [
+            Text(label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 11, color: primaryColor)),
+            const SizedBox(height: 4),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(value,
+                  style: const TextStyle(
+                      fontFamily: 'serif',
+                      fontSize: 20,
+                      color: primaryColor,
+                      fontWeight: FontWeight.w600)),
+            ),
+          ]),
+        ),
+      );
 }

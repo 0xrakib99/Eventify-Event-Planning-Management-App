@@ -113,7 +113,7 @@ void main() {
     await settle(tester);
     expect(find.text('Guest'), findsOneWidget);
     expect(find.text('Logout'), findsNothing);
-    expect(find.textContaining('Version 1.0.0+18'), findsOneWidget);
+    expect(find.textContaining('Version 1.0.0+19'), findsOneWidget);
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 500));
     }
@@ -411,8 +411,16 @@ void main() {
       await tester.ensureVisible(find.text('Guest gifts'));
       await settle(tester);
       expect(find.text('Guest gifts'), findsOneWidget);
+      expect(find.byKey(const Key('guest-gift-totals')), findsOneWidget);
+      expect(find.text('Money givers'), findsOneWidget);
       expect(find.text('Total amount'), findsOneWidget);
-      expect(find.text('Total gift money'), findsOneWidget);
+      expect(find.text('Total gifts'), findsOneWidget);
+      // 1 guest gave 5000 taka + Glass: givers 1, total 5,000, gifts 1
+      expect(
+          find.descendant(
+              of: find.byKey(const Key('guest-gift-totals')),
+              matching: find.text('1')),
+          findsNWidgets(2));
       expect(find.textContaining('Gave'), findsNothing); // no 'Gave' under guest name
       expect(find.textContaining('Glass'), findsWidgets);
       expect(find.textContaining('5,000'), findsWidgets);
