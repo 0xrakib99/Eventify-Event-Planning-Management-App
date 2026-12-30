@@ -471,34 +471,79 @@ class EventDetailScreen extends StatelessWidget {
               ],
             ),
             SectionTitle(tr('Quick Actions')),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                FilledButton.tonalIcon(
-                  onPressed: () =>
-                      Get.to(() => GuestFormScreen(eventId: e.id)),
-                  icon: const Icon(Icons.person_add),
-                  label: Text(tr('Add Guest')),
+            // Quick actions stay in one popup button (v18), same as Home.
+            PopupMenuButton<String>(
+              key: const Key('event-quick-actions-popup'),
+              tooltip: tr('Quick Actions'),
+              position: PopupMenuPosition.under,
+              onSelected: (action) {
+                switch (action) {
+                  case 'add-guest':
+                    Get.to(() => GuestFormScreen(eventId: e.id));
+                  case 'add-expense':
+                    Get.to(() => ExpenseFormScreen(eventId: e.id));
+                  case 'add-task':
+                    Get.to(() => TaskFormScreen(eventId: e.id));
+                  case 'invitation':
+                    Get.to(() => InvitationsScreen(eventId: e.id));
+                }
+              },
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: 'add-guest',
+                  child: Row(children: [
+                    const Icon(Icons.person_add, color: primaryColor),
+                    const SizedBox(width: 12),
+                    Text(tr('Add Guest')),
+                  ]),
                 ),
-                FilledButton.tonalIcon(
-                  onPressed: () =>
-                      Get.to(() => ExpenseFormScreen(eventId: e.id)),
-                  icon: const Icon(Icons.payments),
-                  label: Text(tr('Add Expense')),
+                PopupMenuItem(
+                  value: 'add-expense',
+                  child: Row(children: [
+                    const Icon(Icons.payments, color: primaryColor),
+                    const SizedBox(width: 12),
+                    Text(tr('Add Expense')),
+                  ]),
                 ),
-                FilledButton.tonalIcon(
-                  onPressed: () => Get.to(() => TaskFormScreen(eventId: e.id)),
-                  icon: const Icon(Icons.add_task),
-                  label: Text(tr('Add Task')),
+                PopupMenuItem(
+                  value: 'add-task',
+                  child: Row(children: [
+                    const Icon(Icons.add_task, color: primaryColor),
+                    const SizedBox(width: 12),
+                    Text(tr('Add Task')),
+                  ]),
                 ),
-                FilledButton.tonalIcon(
-                  onPressed: () =>
-                      Get.to(() => InvitationsScreen(eventId: e.id)),
-                  icon: const Icon(Icons.mail),
-                  label: Text(tr('Invitation')),
+                PopupMenuItem(
+                  value: 'invitation',
+                  child: Row(children: [
+                    const Icon(Icons.mail, color: primaryColor),
+                    const SizedBox(width: 12),
+                    Text(tr('Invitation')),
+                  ]),
                 ),
               ],
+              child: Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                decoration: BoxDecoration(
+                  color: primaryColor,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.bolt, color: Colors.white),
+                    const SizedBox(width: 10),
+                    Text(tr('Quick Actions'),
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold)),
+                    const Spacer(),
+                    const Icon(Icons.arrow_drop_down, color: Colors.white),
+                  ],
+                ),
+              ),
             ),
             SectionTitle(tr('Guest gifts')),
             Card(

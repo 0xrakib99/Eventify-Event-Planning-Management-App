@@ -113,7 +113,7 @@ void main() {
     await settle(tester);
     expect(find.text('Guest'), findsOneWidget);
     expect(find.text('Logout'), findsNothing);
-    expect(find.textContaining('Version 1.0.0+17'), findsOneWidget);
+    expect(find.textContaining('Version 1.0.0+18'), findsOneWidget);
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 500));
     }
@@ -300,8 +300,21 @@ void main() {
       await settle(tester);
       expect(find.text('Event Details'), findsOneWidget);
 
+      // Quick actions live in one popup button on Event Details too:
+      // labels hidden until the popup is tapped.
+      expect(find.byKey(const Key('event-quick-actions-popup')),
+          findsOneWidget);
+      expect(find.text('Add Guest'), findsNothing);
+      expect(find.text('Add Expense'), findsNothing);
+      await tester.ensureVisible(
+          find.byKey(const Key('event-quick-actions-popup')));
+      await tester.tap(find.byKey(const Key('event-quick-actions-popup')));
+      await settle(tester);
+      expect(find.text('Add Guest'), findsOneWidget);
+      expect(find.text('Add Expense'), findsOneWidget);
+      expect(find.text('Add Task'), findsOneWidget);
+      expect(find.text('Invitation'), findsOneWidget);
       // Add guest minimal
-      await tester.ensureVisible(find.text('Add Guest'));
       await tester.tap(find.text('Add Guest'));
       await settle(tester);
       await tester.enterText(
@@ -406,9 +419,12 @@ void main() {
       // No duplicate gift-items card
       expect(find.text('Gift items'), findsNothing);
 
-      // Add expense minimal (title + amount)
-      await dragList(tester, -300, last: true);
-      await tester.ensureVisible(find.text('Add Expense'));
+      // Add expense minimal (title + amount) via the popup button
+      await dragList(tester, 600, last: true);
+      await tester.ensureVisible(
+          find.byKey(const Key('event-quick-actions-popup')));
+      await tester.tap(find.byKey(const Key('event-quick-actions-popup')));
+      await settle(tester);
       await tester.tap(find.text('Add Expense'));
       await settle(tester);
       await tester.enterText(
@@ -460,4 +476,72 @@ void main() {
       c.setDark(false);
     },
   );
+
+  testWidgets(
+      'guest counts system + list name/address only, quick popup kept',
+      (tester) async {
+    c.register('Rakib', 'rakib@test.com', '017', 'secret1');
+    c.addEvent(EventModel(
+      id: 'e1',
+      ownerEmail: c.myEmail,
+      title: 'Sister Wedding',
+      date: DateTime.now().add(const Duration(days: 20)),
+    ));
+    c.addGuest(GuestModel(
+      id: 'g1',
+      eventId: 'e1',
+      name: 'Uncle Karim',
+      address: 'Mirpur, Dhaka',
+      phone: '01712345678',
+      bloodGroup: 'B+',
+      rsvp: 'Accepted',
+      plusOnes: 2,
+      giftMoney: 5000,
+      giftItem: 'Glass',
+    ));
+    c.addGuest(GuestModel(
+        id: 'g2', eventId: 'e1', name: 'Aunt Rina', address: 'Uttara'));
+    c.addGuest(GuestModel(
+        id: 'g3',
+        eventId: 'e1',
+        name: 'Cousin Sumon',
+        address: 'Banani',
+        rsvp: 'Declined'));
+    await pumpApp(tester);
+    // Home quick actions still one popup button.
+    expect(find.byKey(const Key('quick-actions-popup')), findsOneWidget);
+    await tester.tap(find.text('Guests').last);
+    await settle(tester);
+    // Counts: Invited 3, Yes 1, Pending 1, Total Guests 3 (1 + 2 plus-ones)
+    final counts = find.byKey(const Key('guest-counts'));
+    expect(counts, findsOneWidget);
+    for (final label in ['COUNTS', 'INVITED', 'YES', 'PENDING']) {
+      expect(find.descendant(of: counts, matching: find.text(label)),
+          findsOneWidget,
+          reason: label);
+    }
+    expect(
+        find.descendant(of: counts, matching: find.text('TOTAL GUESTS')),
+        findsOneWidget);
+    expect(find.descendant(of: counts, matching: find.text('3')),
+        findsNWidgets(2)); // Invited + Total Guests
+    expect(find.descendant(of: counts, matching: find.text('1')),
+        findsNWidgets(2)); // Yes + Pending
+    // List: name, only address under it — no contact/blood/gift/RSVP.
+    expect(find.text('Uncle Karim'), findsOneWidget);
+    expect(find.text('Mirpur, Dhaka'), findsOneWidget);
+    expect(find.text('Aunt Rina'), findsOneWidget);
+    expect(find.text('Uttara'), findsOneWidget);
+    expect(find.text('01712345678'), findsNothing);
+    expect(find.text('B+'), findsNothing);
+    expect(find.textContaining('Glass'), findsNothing);
+    expect(find.textContaining('5,000'), findsNothing);
+    expect(find.text('Accepted'), findsNothing);
+    expect(find.text('Declined'), findsNothing);
+    // Tap guest -> details still opens.
+    await tester.tap(find.text('Uncle Karim'));
+    await settle(tester);
+    expect(find.text('Guest Details'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
