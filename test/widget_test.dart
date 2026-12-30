@@ -68,7 +68,11 @@ void main() {
       (tester) async {
     await pumpApp(tester);
     // Splash -> Home directly: dashboard, bottom nav, no auth screen.
-    expect(find.textContaining('Hello, Guest'), findsOneWidget);
+    expect(find.byKey(const Key('wedding-hero')), findsOneWidget);
+    expect(find.byKey(const Key('wedding-budget')), findsOneWidget);
+    expect(find.byKey(const Key('wedding-counts')), findsOneWidget);
+    expect(find.text('EVENTIFY'), findsOneWidget);
+    expect(find.text('COUNTS'), findsOneWidget);
     // Quick actions: one popup button, grid labels hidden until tapped
     expect(find.text('Quick Actions'), findsOneWidget);
     expect(find.byKey(const Key('quick-actions-popup')), findsOneWidget);
@@ -109,7 +113,7 @@ void main() {
     await settle(tester);
     expect(find.text('Guest'), findsOneWidget);
     expect(find.text('Logout'), findsNothing);
-    expect(find.textContaining('Version 1.0.0+16'), findsOneWidget);
+    expect(find.textContaining('Version 1.0.0+17'), findsOneWidget);
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 500));
     }
@@ -133,7 +137,7 @@ void main() {
     Get.delete<AppController>(force: true);
     Get.put<AppController>(c2, permanent: true);
     await pumpApp(tester);
-    expect(find.textContaining('Hello, Rakib'), findsOneWidget);
+    expect(find.byKey(const Key('wedding-hero')), findsOneWidget);
     expect(find.text('Sister Wedding'), findsWidgets);
     expect(find.text('Welcome back'), findsNothing);
     expect(tester.takeException(), isNull);
@@ -155,7 +159,7 @@ void main() {
       ),
     );
     await pumpApp(tester);
-    expect(find.textContaining('Hello, Rakib'), findsOneWidget);
+    expect(find.byKey(const Key('wedding-hero')), findsOneWidget);
     expect(find.text('Sister Wedding'), findsWidgets);
 
     Future<void> openQuick(String label) async {

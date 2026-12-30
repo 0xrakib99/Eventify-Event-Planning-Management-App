@@ -2,19 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
-const primaryColor = Color(0xFF6C3CE9);
-const bgColor = Color(0xFFF7F6FB);
-const appVersion = '1.0.0+16';
+const primaryColor = Color(0xFF16264A); // navy (wedding planner design v17)
+const goldColor = Color(0xFFC9A86A);
+const creamColor = Color(0xFFFBF8F1);
+const bgColor = Color(0xFFF6F1E7); // cream
+const appVersion = '1.0.0+17';
 
 const eventColors = <Color>[
-  Color(0xFF6C3CE9),
-  Color(0xFFEC4899),
-  Color(0xFF0EA5E9),
-  Color(0xFF10B981),
-  Color(0xFFF59E0B),
-  Color(0xFFEF4444),
-  Color(0xFF8B5CF6),
-  Color(0xFF14B8A6),
+  Color(0xFF16264A),
+  Color(0xFFC9A86A),
+  Color(0xFF7A8BA8),
+  Color(0xFFB08D57),
+  Color(0xFF3E5C76),
+  Color(0xFFD9C7A7),
+  Color(0xFF5B7A99),
+  Color(0xFF8C6D3F),
 ];
 
 ThemeData lightTheme() => ThemeData(
@@ -22,32 +24,32 @@ ThemeData lightTheme() => ThemeData(
   colorScheme: ColorScheme.fromSeed(
     seedColor: primaryColor,
     brightness: Brightness.light,
-  ).copyWith(primary: primaryColor, surface: Colors.white),
+  ).copyWith(primary: primaryColor, secondary: goldColor, surface: creamColor),
   scaffoldBackgroundColor: bgColor,
   appBarTheme: const AppBarTheme(
     backgroundColor: bgColor,
-    foregroundColor: Color(0xFF1F1B2E),
+    foregroundColor: primaryColor,
     elevation: 0,
     centerTitle: false,
   ),
   cardTheme: CardThemeData(
-    color: Colors.white,
+    color: creamColor,
     elevation: 0,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(16),
-      side: const BorderSide(color: Color(0xFFE7E3F5)),
+      borderRadius: BorderRadius.circular(10),
+      side: const BorderSide(color: Color(0xFFE3D9C6)),
     ),
   ),
   inputDecorationTheme: InputDecorationTheme(
     filled: true,
-    fillColor: Colors.white,
+    fillColor: creamColor,
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: Color(0xFFDCD6F2)),
+      borderSide: const BorderSide(color: Color(0xFFD8CBB2)),
     ),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: Color(0xFFDCD6F2)),
+      borderSide: const BorderSide(color: Color(0xFFD8CBB2)),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
@@ -72,24 +74,24 @@ ThemeData darkTheme() => ThemeData(
   colorScheme: ColorScheme.fromSeed(
     seedColor: primaryColor,
     brightness: Brightness.dark,
-  ).copyWith(primary: const Color(0xFF9D7BFF)),
-  scaffoldBackgroundColor: const Color(0xFF14101F),
+  ).copyWith(primary: goldColor, secondary: goldColor),
+  scaffoldBackgroundColor: const Color(0xFF101A30),
   appBarTheme: const AppBarTheme(
-    backgroundColor: Color(0xFF14101F),
+    backgroundColor: Color(0xFF101A30),
     elevation: 0,
     centerTitle: false,
   ),
   cardTheme: CardThemeData(
-    color: const Color(0xFF201A33),
+    color: const Color(0xFF182642),
     elevation: 0,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(16),
-      side: const BorderSide(color: Color(0xFF332A52)),
+      side: const BorderSide(color: Color(0xFF33476E)),
     ),
   ),
   inputDecorationTheme: InputDecorationTheme(
     filled: true,
-    fillColor: const Color(0xFF201A33),
+    fillColor: const Color(0xFF182642),
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
   ),
   filledButtonTheme: FilledButtonThemeData(
@@ -332,6 +334,15 @@ const bnStrings = <String, String>{
   'Friends': 'বন্ধু',
   'Colleagues': 'সহকর্মী',
   'VIP': 'VIP',
+  'Counts': 'সংখ্যা',
+  'Invited': 'আমন্ত্রিত',
+  'Open': 'খুলুন',
+  'Budget total': 'মোট বাজেট',
+  'Committed': 'প্রতিশ্রুত',
+  'paid': 'পরিশোধিত',
+  'days to': 'দিন বাকি',
+  'Plan': 'পরিকল্পনা',
+  'More': 'আরো',
 };
 
 /// Global language observable; reading it inside Obx rebuilds on change.

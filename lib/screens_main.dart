@@ -64,8 +64,8 @@ class DashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Eventify',
-            style: TextStyle(fontWeight: FontWeight.bold, color: primaryColor)),
+        title: const Text('EVENTIFY',
+            style: TextStyle(fontFamily: 'serif', letterSpacing: 2, fontWeight: FontWeight.w600, color: primaryColor)),
         actions: [
           Obx(() {
             final unread = app.unreadCount;
@@ -90,111 +90,119 @@ class DashboardScreen extends StatelessWidget {
       ),
       body: Obx(() {
         final _ = langRx.value;
-        final user = app.currentUser.value;
         final active = app.activeEvents;
         final upcoming = upcomingEvents(active);
         final next = upcoming.isEmpty ? null : upcoming.first;
         final totalLimit = active.fold(0.0, (s, e) => s + e.budgetLimit);
         final remaining = budgetRemaining(totalLimit, app.myExpenses);
+        final paid = totalPaid(app.myExpenses);
+        final paidPercent = totalLimit <= 0 ? 0.0 : (paid / totalLimit).clamp(0.0, 1.0);
+        final totals = guestTotals(app.myGuests);
         final pendingTasks =
             app.myTasks.where((t) => !t.done).toList()
               ..sort((a, b) => a.deadline.compareTo(b.deadline));
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            Text('${tr('Hello')}, ${user?.name ?? ''} 👋',
-                style: Theme.of(context)
-                    .textTheme
-                    .headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.bold)),
-            Text(tr('Plan every event, easily')),
-            const SizedBox(height: 16),
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-              childAspectRatio: 1.18,
-              children: [
-                StatCard(
-                  icon: Icons.event,
-                  label: tr('Total Events'),
-                  value: '${active.length}',
-                  color: primaryColor,
-                ),
-                StatCard(
-                  icon: Icons.upcoming,
-                  label: tr('Upcoming'),
-                  value: '${upcoming.length}',
-                  color: const Color(0xFFEC4899),
-                ),
-                StatCard(
-                  icon: Icons.people,
-                  label: tr('Total Guests'),
-                  value: '${app.myGuests.length}',
-                  color: const Color(0xFF0EA5E9),
-                ),
-                StatCard(
-                  icon: Icons.account_balance_wallet,
-                  label: tr('Budget Left'),
-                  value: fmtMoney(remaining, app.currency.value),
-                  color: remaining < 0
-                      ? Colors.red
-                      : const Color(0xFF10B981),
-                ),
-              ],
-            ),
-            if (next != null) ...[
-              SectionTitle(tr('Next Event')),
-              Card(
-                color: primaryColor,
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () =>
-                      Get.to(() => EventDetailScreen(eventId: next.id)),
-                  child: Padding(
-                    padding: const EdgeInsets.all(18),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(next.title,
-                                  style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.bold)),
-                              Text(
-                                  '${fmtDate(next.date)}${next.venue.isEmpty ? '' : ' • ${next.venue}'}',
-                                  style:
-                                      const TextStyle(color: Colors.white70)),
-                            ],
-                          ),
+            // Navy hero card, gold serif countdown (v17 wedding design).
+            Card(
+              key: const Key('wedding-hero'),
+              color: primaryColor,
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+                side: const BorderSide(color: goldColor, width: 0.7),
+              ),
+              child: InkWell(
+                onTap: next == null
+                    ? () => Get.to(() => const EventFormScreen())
+                    : () => Get.to(() => EventDetailScreen(eventId: next.id)),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 54, height: 54,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: goldColor),
                         ),
-                        Column(
-                          children: [
-                            Text(
-                              daysUntil(next.date) <= 0
-                                  ? '0'
-                                  : '${daysUntil(next.date)}',
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 34,
-                                  fontWeight: FontWeight.bold),
-                            ),
-                            Text(countdownLabel(next),
-                                style:
-                                    const TextStyle(color: Colors.white70)),
-                          ],
+                        alignment: Alignment.center,
+                        child: Text(
+                          next == null ? 'E' : next.title.trim().isEmpty ? 'E' : next.title.trim()[0].toUpperCase(),
+                          style: const TextStyle(fontFamily: 'serif', color: goldColor, fontSize: 22),
                         ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(next?.title ?? tr('No events yet'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontFamily: 'serif', color: creamColor, fontSize: 27, fontWeight: FontWeight.w600)),
+                      if (next != null)
+                        Text(fmtDate(next.date).toUpperCase(),
+                            style: const TextStyle(color: creamColor, letterSpacing: 2, fontSize: 12)),
+                      const SizedBox(height: 10),
+                      Row(children: [
+                        const Expanded(child: Divider(color: goldColor, indent: 50, endIndent: 8)),
+                        Transform.rotate(angle: 0.785, child: Container(width: 7, height: 7, decoration: BoxDecoration(border: Border.all(color: goldColor)))),
+                        const Expanded(child: Divider(color: goldColor, indent: 8, endIndent: 50)),
+                      ]),
+                      const SizedBox(height: 8),
+                      Text(next == null ? '—' : '${daysUntil(next.date) < 0 ? 0 : daysUntil(next.date)}',
+                          style: const TextStyle(fontFamily: 'serif', color: goldColor, fontSize: 38, fontWeight: FontWeight.w600)),
+                      Text(next == null ? tr('Create your first event to get started') : '${tr('days to')} ${next.title}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontFamily: 'serif', color: creamColor, fontSize: 15)),
+                    ],
                   ),
                 ),
               ),
-            ],
+            ),
+            const SizedBox(height: 14),
+            // Budget donut card like the reference.
+            Card(
+              key: const Key('wedding-budget'),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Expanded(child: Text(tr('Budget').toUpperCase(), style: const TextStyle(letterSpacing: 1.5, fontWeight: FontWeight.w600, color: primaryColor))),
+                    TextButton(onPressed: () => Get.to(() => const BudgetScreen()), child: Text(tr('Open'), style: const TextStyle(decoration: TextDecoration.underline, color: primaryColor))),
+                  ]),
+                  Row(children: [
+                    SizedBox(width: 96, height: 96, child: Stack(alignment: Alignment.center, children: [
+                      SizedBox(width: 96, height: 96, child: CircularProgressIndicator(value: paidPercent, strokeWidth: 10, backgroundColor: const Color(0xFFE7DCC4), color: primaryColor)),
+                      Text('${(paidPercent * 100).round()}%\n${tr('paid')}', textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'serif', color: primaryColor, fontWeight: FontWeight.w600)),
+                    ])),
+                    const SizedBox(width: 18),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('${tr('Budget total')}: ${fmtMoney(totalLimit, app.currency.value)}'),
+                      const SizedBox(height: 6),
+                      Text('${tr('Committed')}: ${fmtMoney(totalSpent(app.myExpenses), app.currency.value)}'),
+                      const SizedBox(height: 6),
+                      Text('${tr('Budget Left')}: ${fmtMoney(remaining, app.currency.value)}', style: TextStyle(color: remaining < 0 ? Colors.red : primaryColor, fontWeight: FontWeight.w600)),
+                    ])),
+                  ]),
+                ]),
+              ),
+            ),
+            const SizedBox(height: 14),
+            // Guest counts like the reference Guests screen.
+            Card(
+              key: const Key('wedding-counts'),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(tr('Counts').toUpperCase(), style: const TextStyle(letterSpacing: 1.5, fontWeight: FontWeight.w600, color: primaryColor)),
+                  const SizedBox(height: 12),
+                  Row(children: [
+                    _countBox(tr('Invited'), totals.total),
+                    _countBox(tr('Yes'), totals.accepted),
+                    _countBox(tr('Pending'), totals.pending),
+                    _countBox(tr('Total Guests'), totals.expectedPeople),
+                  ]),
+                ]),
+              ),
+            ),
             const SizedBox(height: 18),
             // All quick actions live in this one popup button (v15).
             PopupMenuButton<String>(
@@ -251,7 +259,7 @@ class DashboardScreen extends StatelessWidget {
                     const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
                 decoration: BoxDecoration(
                   color: primaryColor,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
                   children: [
@@ -299,6 +307,19 @@ class DashboardScreen extends StatelessWidget {
       }),
     );
   }
+
+  Widget _countBox(String label, int value) => Expanded(
+        child: Container(
+          margin: const EdgeInsets.only(right: 8),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+          decoration: BoxDecoration(color: const Color(0xFFF1E9D8), borderRadius: BorderRadius.circular(8)),
+          child: Column(children: [
+            Text(label.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, letterSpacing: 0.8, color: primaryColor)),
+            const SizedBox(height: 4),
+            Text('$value', style: const TextStyle(fontFamily: 'serif', fontSize: 20, color: primaryColor, fontWeight: FontWeight.w600)),
+          ]),
+        ),
+      );
 
   PopupMenuItem<String> _quickItem(
       String value, IconData icon, String label) {
