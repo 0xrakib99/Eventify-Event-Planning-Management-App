@@ -17,6 +17,33 @@ import 'screens_guests_budget.dart';
 import 'widgets.dart';
 
 // ---------------- Tasks ----------------
+
+// Visible edit + delete buttons for a task row (v24), shared by Home
+// Pending Tasks, Event Details tasks and the Tasks screen.
+Widget taskActions(BuildContext context, TaskModel t) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          key: Key('task-edit-${t.id}'),
+          tooltip: tr('Edit'),
+          icon: const Icon(Icons.edit_outlined),
+          onPressed: () =>
+              Get.to(() => TaskFormScreen(eventId: t.eventId, existing: t)),
+        ),
+        IconButton(
+          key: Key('task-delete-${t.id}'),
+          tooltip: tr('Delete'),
+          icon: const Icon(Icons.delete_outline, color: Colors.red),
+          onPressed: () async {
+            if (await confirmDelete(context, t.title)) {
+              app.deleteTask(t.id);
+              snack(tr('Deleted'));
+            }
+          },
+        ),
+      ],
+    );
+
 class TasksScreen extends StatefulWidget {
   const TasksScreen({super.key});
   @override
@@ -112,26 +139,7 @@ class _TasksScreenState extends State<TasksScreen> {
                               style: TextStyle(
                                   color: overdue ? Colors.red : null),
                             ),
-                            trailing: PopupMenuButton<String>(
-                              onSelected: (v) async {
-                                if (v == 'edit') {
-                                  Get.to(() => TaskFormScreen(
-                                      eventId: t.eventId, existing: t));
-                                } else if (v == 'delete') {
-                                  if (await confirmDelete(ctx, t.title)) {
-                                    app.deleteTask(t.id);
-                                    snack(tr('Deleted'));
-                                  }
-                                }
-                              },
-                              itemBuilder: (_) => [
-                                PopupMenuItem(
-                                    value: 'edit', child: Text(tr('Edit'))),
-                                PopupMenuItem(
-                                    value: 'delete',
-                                    child: Text(tr('Delete'))),
-                              ],
-                            ),
+                            trailing: taskActions(ctx, t),
                             onTap: () => Get.to(() => TaskFormScreen(
                                 eventId: t.eventId, existing: t)),
                           ),

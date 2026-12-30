@@ -71,9 +71,9 @@ void main() {
     // Splash -> Home directly: dashboard, bottom nav, no auth screen.
     expect(find.byKey(const Key('wedding-hero')), findsOneWidget);
     expect(find.byKey(const Key('wedding-budget')), findsOneWidget);
-    expect(find.byKey(const Key('wedding-counts')), findsOneWidget);
+    expect(find.byKey(const Key('wedding-counts')), findsNothing); // v24: home count card removed
     expect(find.text('EVENTIFY'), findsOneWidget);
-    expect(find.text('COUNTS'), findsOneWidget);
+    expect(find.text('COUNTS'), findsNothing);
     // Quick actions: one popup button, grid labels hidden until tapped
     expect(find.text('Quick Actions'), findsOneWidget);
     expect(find.byKey(const Key('quick-actions-popup')), findsOneWidget);
@@ -114,7 +114,7 @@ void main() {
     await settle(tester);
     expect(find.text('Guest'), findsOneWidget);
     expect(find.text('Logout'), findsNothing);
-    expect(find.textContaining('Version 1.0.0+23'), findsOneWidget);
+    expect(find.textContaining('Version 1.0.0+24'), findsOneWidget);
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 500));
     }
@@ -569,6 +569,64 @@ void main() {
     await tester.tap(find.text('1. Uncle Karim'));
     await settle(tester);
     expect(find.text('Guest Details'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('v24: home no count card, task edit + delete from Home',
+      (tester) async {
+    c.register('Rakib', 'rakib@test.com', '017', 'secret1');
+    c.addEvent(EventModel(
+      id: 'e1',
+      ownerEmail: c.myEmail,
+      title: 'Sister Wedding',
+      date: DateTime.now().add(const Duration(days: 20)),
+    ));
+    c.addTask(TaskModel(
+        id: 't1',
+        eventId: 'e1',
+        title: 'Book hall',
+        deadline: DateTime.now().add(const Duration(days: 2))));
+    c.addTask(TaskModel(
+        id: 't2',
+        eventId: 'e1',
+        title: 'Order flowers',
+        deadline: DateTime.now().add(const Duration(days: 3))));
+    await pumpApp(tester);
+    // Home count card removed (v24).
+    expect(find.byKey(const Key('wedding-counts')), findsNothing);
+    expect(find.text('COUNTS'), findsNothing);
+    expect(find.byKey(const Key('wedding-hero')), findsOneWidget);
+    expect(find.byKey(const Key('wedding-budget')), findsOneWidget);
+    // Pending Tasks on Home: visible edit + delete buttons.
+    await dragList(tester, -700);
+    await dragList(tester, -700);
+    await tester.ensureVisible(find.text('Book hall'));
+    await settle(tester);
+    expect(find.byKey(const Key('task-edit-t1')), findsOneWidget);
+    expect(find.byKey(const Key('task-delete-t1')), findsOneWidget);
+    // Edit through the real form.
+    await tester.tap(find.byKey(const Key('task-edit-t1')));
+    await settle(tester);
+    expect(find.text('Edit Task'), findsOneWidget);
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Task title'), 'Book big hall');
+    await tester.ensureVisible(find.text('Save'));
+    await tester.tap(find.text('Save'));
+    await settle(tester);
+    expect(c.myTasks.firstWhere((t) => t.id == 't1').title, 'Book big hall');
+    expect(find.text('Book big hall'), findsOneWidget);
+    // Delete with confirmation.
+    await tester.ensureVisible(find.byKey(const Key('task-delete-t2')));
+    await tester.tap(find.byKey(const Key('task-delete-t2')));
+    await settle(tester);
+    expect(find.text('Delete this?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await settle(tester);
+    expect(c.myTasks.length, 1);
+    expect(find.text('Order flowers'), findsNothing);
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
     expect(tester.takeException(), isNull);
   });
 }

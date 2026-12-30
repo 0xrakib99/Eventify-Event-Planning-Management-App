@@ -97,7 +97,6 @@ class DashboardScreen extends StatelessWidget {
         final remaining = budgetRemaining(totalLimit, app.myExpenses);
         final paid = totalPaid(app.myExpenses);
         final paidPercent = totalLimit <= 0 ? 0.0 : (paid / totalLimit).clamp(0.0, 1.0);
-        final totals = guestTotals(app.myGuests);
         final pendingTasks =
             app.myTasks.where((t) => !t.done).toList()
               ..sort((a, b) => a.deadline.compareTo(b.deadline));
@@ -186,23 +185,6 @@ class DashboardScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 14),
-            // Guest counts like the reference Guests screen.
-            Card(
-              key: const Key('wedding-counts'),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(tr('Counts').toUpperCase(), style: const TextStyle(letterSpacing: 1.5, fontWeight: FontWeight.w600, color: primaryColor)),
-                  const SizedBox(height: 12),
-                  Row(children: [
-                    _countBox(tr('Invited'), totals.total),
-                    _countBox(tr('Yes'), totals.accepted),
-                    _countBox(tr('Pending'), totals.pending),
-                    _countBox(tr('Total Guests'), totals.expectedPeople),
-                  ]),
-                ]),
-              ),
-            ),
             const SizedBox(height: 18),
             // All quick actions live in this one popup button (v15).
             PopupMenuButton<String>(
@@ -294,12 +276,17 @@ class DashboardScreen extends StatelessWidget {
               for (final t in pendingTasks.take(5))
                 Card(
                   margin: const EdgeInsets.only(bottom: 10),
-                  child: CheckboxListTile(
-                    value: t.done,
-                    onChanged: (_) => app.toggleTask(t),
+                  child: ListTile(
+                    leading: Checkbox(
+                      value: t.done,
+                      onChanged: (_) => app.toggleTask(t),
+                    ),
                     title: Text(t.title),
                     subtitle: Text(
                         '${app.eventTitle(t.eventId)} • ${fmtDate(t.deadline)}'),
+                    trailing: taskActions(context, t),
+                    onTap: () => Get.to(() =>
+                        TaskFormScreen(eventId: t.eventId, existing: t)),
                   ),
                 ),
           ],
@@ -307,19 +294,6 @@ class DashboardScreen extends StatelessWidget {
       }),
     );
   }
-
-  Widget _countBox(String label, int value) => Expanded(
-        child: Container(
-          margin: const EdgeInsets.only(right: 8),
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-          decoration: BoxDecoration(color: const Color(0xFFF1E9D8), borderRadius: BorderRadius.circular(8)),
-          child: Column(children: [
-            Text(label.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, letterSpacing: 0.8, color: primaryColor)),
-            const SizedBox(height: 4),
-            Text('$value', style: const TextStyle(fontFamily: 'serif', fontSize: 20, color: primaryColor, fontWeight: FontWeight.w600)),
-          ]),
-        ),
-      );
 
   PopupMenuItem<String> _quickItem(
       String value, IconData icon, String label) {

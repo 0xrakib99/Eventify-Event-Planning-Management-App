@@ -615,15 +615,20 @@ class EventDetailScreen extends StatelessWidget {
             else
               for (final t in tasks.take(5))
                 Card(
-                  child: CheckboxListTile(
-                    value: t.done,
-                    onChanged: (_) => app.toggleTask(t),
+                  child: ListTile(
+                    leading: Checkbox(
+                      value: t.done,
+                      onChanged: (_) => app.toggleTask(t),
+                    ),
                     title: Text(t.title,
                         style: TextStyle(
                             decoration:
                                 t.done ? TextDecoration.lineThrough : null)),
                     subtitle:
                         Text('${tr(t.priority)} • ${fmtDate(t.deadline)}'),
+                    trailing: taskActions(context, t),
+                    onTap: () => Get.to(() =>
+                        TaskFormScreen(eventId: t.eventId, existing: t)),
                   ),
                 ),
             const SizedBox(height: 24),
