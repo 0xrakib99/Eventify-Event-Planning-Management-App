@@ -114,7 +114,7 @@ void main() {
     await settle(tester);
     expect(find.text('Guest'), findsOneWidget);
     expect(find.text('Logout'), findsNothing);
-    expect(find.textContaining('Version 1.0.0+22'), findsOneWidget);
+    expect(find.textContaining('Version 1.0.0+23'), findsOneWidget);
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 500));
     }
@@ -428,6 +428,8 @@ void main() {
       expect(find.textContaining('Gave'), findsNothing); // no 'Gave' under guest name
       // Under guest name only address; amount on the right side of row.
       expect(find.textContaining('Glass'), findsNothing);
+      // Gift given -> gift icon box on row right (v23), money -> amount.
+      expect(find.byIcon(Icons.card_giftcard), findsOneWidget);
       expect(find.text('Uttara, Dhaka'), findsWidgets);
       expect(find.textContaining('5,000'), findsNWidgets(2)); // total + row right
       // Amount hide option: eye toggle masks amounts, tap again shows.
@@ -501,7 +503,7 @@ void main() {
   );
 
   testWidgets(
-      'guest count removed, numbered list name/address, amount right, popup kept',
+      'guest count removed, numbered list, money amount/gift box right, popup kept',
       (tester) async {
     c.register('Rakib', 'rakib@test.com', '017', 'secret1');
     c.addEvent(EventModel(
@@ -523,7 +525,11 @@ void main() {
       giftItem: 'Glass',
     ));
     c.addGuest(GuestModel(
-        id: 'g2', eventId: 'e1', name: 'Aunt Rina', address: 'Uttara'));
+        id: 'g2',
+        eventId: 'e1',
+        name: 'Aunt Rina',
+        address: 'Uttara',
+        giftItem: 'Plate set'));
     c.addGuest(GuestModel(
         id: 'g3',
         eventId: 'e1',
@@ -549,7 +555,14 @@ void main() {
     expect(find.text('01712345678'), findsNothing);
     expect(find.text('B+'), findsNothing);
     expect(find.textContaining('Glass'), findsNothing);
-    expect(find.textContaining('5,000'), findsOneWidget); // right side
+    expect(find.textContaining('Plate set'), findsNothing);
+    expect(find.textContaining('5,000'), findsOneWidget); // money right
+    // Gift hole gift box: g1 (money+gift) and g2 (gift only) have boxes,
+    // g3 (neither) has none.
+    expect(find.byIcon(Icons.card_giftcard), findsNWidgets(2));
+    expect(find.byKey(const Key('guest-gift-box-g1')), findsOneWidget);
+    expect(find.byKey(const Key('guest-gift-box-g2')), findsOneWidget);
+    expect(find.byKey(const Key('guest-gift-box-g3')), findsNothing);
     expect(find.text('Accepted'), findsNothing);
     expect(find.text('Declined'), findsNothing);
     // Tap guest -> details still opens.

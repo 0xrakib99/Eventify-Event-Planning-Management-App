@@ -57,7 +57,8 @@ class GuestsScreen extends StatelessWidget {
                 subtitle: tr('Add your first guest'),
               )
             else
-              // Numbered guest list: 1. Name, address under, amount right.
+              // Numbered guest list: 1. Name, address under; right side
+              // money amount and/or gift icon box (v23).
               for (var i = 0; i < list.length; i++)
                 Card(
                   margin: const EdgeInsets.only(bottom: 10),
@@ -66,13 +67,7 @@ class GuestsScreen extends StatelessWidget {
                     subtitle: Text(list[i].address.isEmpty
                         ? tr('Not given')
                         : list[i].address),
-                    trailing: list[i].giftMoney > 0
-                        ? Text(
-                            fmtMoney(list[i].giftMoney, app.currency.value),
-                            style: const TextStyle(
-                                fontWeight: FontWeight.bold, fontSize: 15),
-                          )
-                        : null,
+                    trailing: guestGiftTrailing(list[i]),
                     onTap: () => Get.to(
                         () => GuestDetailsScreen(guestId: list[i].id)),
                   ),

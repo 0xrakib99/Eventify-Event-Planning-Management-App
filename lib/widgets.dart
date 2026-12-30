@@ -371,3 +371,38 @@ class EventSelector extends StatelessWidget {
     });
   }
 }
+
+/// Guest row right side (v23): money hole amount, gift hole gift icon box.
+/// Both given -> amount + gift box side by side; neither -> nothing.
+/// Gift item name stays out of the row (tooltip only); address under name only.
+Widget? guestGiftTrailing(GuestModel g) {
+  final hasMoney = g.giftMoney > 0;
+  final hasGift = g.giftItem.trim().isNotEmpty;
+  if (!hasMoney && !hasGift) return null;
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      if (hasMoney)
+        Text(
+          fmtMoney(g.giftMoney, app.currency.value),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+        ),
+      if (hasMoney && hasGift) const SizedBox(width: 8),
+      if (hasGift)
+        Tooltip(
+          message: g.giftItem.trim(),
+          child: Container(
+            key: Key('guest-gift-box-${g.id}'),
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: goldColor.withValues(alpha: 0.16),
+              border: Border.all(color: goldColor),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Icon(Icons.card_giftcard,
+                size: 18, color: primaryColor),
+          ),
+        ),
+    ],
+  );
+}

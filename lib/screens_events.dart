@@ -591,13 +591,7 @@ class EventDetailScreen extends StatelessWidget {
                     title: Text(g.name),
                     subtitle:
                         Text(g.address.isEmpty ? tr('Not given') : g.address),
-                    trailing: g.giftMoney > 0
-                        ? Text(
-                            fmtMoney(g.giftMoney, app.currency.value),
-                            style: const TextStyle(
-                                fontWeight: FontWeight.bold, fontSize: 15),
-                          )
-                        : null,
+                    trailing: guestGiftTrailing(g),
                     onTap: () =>
                         Get.to(() => GuestDetailsScreen(guestId: g.id)),
                   ),
