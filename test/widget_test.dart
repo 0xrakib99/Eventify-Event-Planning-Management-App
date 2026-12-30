@@ -114,7 +114,7 @@ void main() {
     await settle(tester);
     expect(find.text('Guest'), findsOneWidget);
     expect(find.text('Logout'), findsNothing);
-    expect(find.textContaining('Version 1.0.0+20'), findsOneWidget);
+    expect(find.textContaining('Version 1.0.0+21'), findsOneWidget);
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 500));
     }
@@ -424,10 +424,10 @@ void main() {
               matching: find.text('1')),
           findsNWidgets(2));
       expect(find.textContaining('Gave'), findsNothing); // no 'Gave' under guest name
-      // Under guest name only address: no gift item / amount in the row.
+      // Under guest name only address; amount on the right side of row.
       expect(find.textContaining('Glass'), findsNothing);
       expect(find.text('Uttara, Dhaka'), findsWidgets);
-      expect(find.textContaining('5,000'), findsOneWidget); // total card only
+      expect(find.textContaining('5,000'), findsNWidgets(2)); // total + row right
       // Amount hide option: eye toggle masks amounts, tap again shows.
       await tester.ensureVisible(find.byKey(const Key('amount-hide-toggle')));
       await tester.tap(find.byKey(const Key('amount-hide-toggle')));
@@ -436,7 +436,7 @@ void main() {
       expect(find.textContaining('••••'), findsWidgets);
       await tester.tap(find.byKey(const Key('amount-hide-toggle')));
       await settle(tester);
-      expect(find.textContaining('5,000'), findsOneWidget);
+      expect(find.textContaining('5,000'), findsNWidgets(2));
       // No duplicate gift-items card
       expect(find.text('Gift items'), findsNothing);
 
@@ -499,7 +499,7 @@ void main() {
   );
 
   testWidgets(
-      'guest count removed, numbered list name/address only, quick popup kept',
+      'guest count removed, numbered list name/address, amount right, popup kept',
       (tester) async {
     c.register('Rakib', 'rakib@test.com', '017', 'secret1');
     c.addEvent(EventModel(
@@ -541,13 +541,13 @@ void main() {
     expect(find.text('1. Uncle Karim'), findsOneWidget);
     expect(find.text('2. Aunt Rina'), findsOneWidget);
     expect(find.text('3. Cousin Sumon'), findsOneWidget);
-    // List: name, only address under it — no contact/blood/gift/RSVP.
+    // List: name, only address under it, amount right — no contact/blood/gift/RSVP.
     expect(find.text('Mirpur, Dhaka'), findsOneWidget);
     expect(find.text('Uttara'), findsOneWidget);
     expect(find.text('01712345678'), findsNothing);
     expect(find.text('B+'), findsNothing);
     expect(find.textContaining('Glass'), findsNothing);
-    expect(find.textContaining('5,000'), findsNothing);
+    expect(find.textContaining('5,000'), findsOneWidget); // right side
     expect(find.text('Accepted'), findsNothing);
     expect(find.text('Declined'), findsNothing);
     // Tap guest -> details still opens.

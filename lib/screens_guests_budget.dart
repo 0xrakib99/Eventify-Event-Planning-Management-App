@@ -45,6 +45,7 @@ class GuestsScreen extends StatelessWidget {
       ),
       body: Obx(() {
         final _ = langRx.value;
+        hideAmountsRx.value; // rebuild amount when hide toggles
         final list = app.myGuests;
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
@@ -56,7 +57,7 @@ class GuestsScreen extends StatelessWidget {
                 subtitle: tr('Add your first guest'),
               )
             else
-              // Numbered guest list only (v20): 1. Name, address under.
+              // Numbered guest list: 1. Name, address under, amount right.
               for (var i = 0; i < list.length; i++)
                 Card(
                   margin: const EdgeInsets.only(bottom: 10),
@@ -65,6 +66,13 @@ class GuestsScreen extends StatelessWidget {
                     subtitle: Text(list[i].address.isEmpty
                         ? tr('Not given')
                         : list[i].address),
+                    trailing: list[i].giftMoney > 0
+                        ? Text(
+                            fmtMoney(list[i].giftMoney, app.currency.value),
+                            style: const TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 15),
+                          )
+                        : null,
                     onTap: () => Get.to(
                         () => GuestDetailsScreen(guestId: list[i].id)),
                   ),
